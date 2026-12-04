@@ -5,6 +5,8 @@ import { getPublishedPosts } from "@/lib/blog";
 
 const BASE_URL = "https://hirakada.com";
 
+export const revalidate = 3600;
+
 const IGNORED_DIRECTORIES = new Set([
   "api",
 ]);

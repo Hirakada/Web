@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
 import BlogCard from "@/components/blog/BlogCard";
-import { getPublishedPosts } from "@/lib/blog";
+import { BlogDataError, getPublishedPosts } from "@/lib/blog";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -24,7 +26,11 @@ export default async function BlogPage() {
   try {
     posts = await getPublishedPosts();
   } catch (error) {
-    console.error("Blog listing failed:", error);
+    if (error instanceof BlogDataError) {
+      console.error("[Hirakada Blog Listing Error]", error.details);
+    } else {
+      console.error("[Hirakada Blog Listing Error]", error);
+    }
     return (
       <section className="px-(--global-padding-x) py-(--section-padding-y)">
         <div className="mx-auto w-full max-w-7xl">

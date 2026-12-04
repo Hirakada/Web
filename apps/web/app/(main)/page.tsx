@@ -16,6 +16,8 @@ import { Principles } from "@/components/home/Principles";
 import LatestArticles from "@/components/home/LatestArticles";
 import { getPublishedPosts } from "@/lib/blog";
 
+export const revalidate = 60;
+
 export default async function HomePage() {
   const supabase = await createClient();
 

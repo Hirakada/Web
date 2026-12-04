@@ -1,5 +1,23 @@
 import { createBlogClient } from "@/lib/Supabase/server";
 
+export interface BlogDataErrorDetails {
+  message: string;
+  details: string | null;
+  hint: string | null;
+  code: string | null;
+  stage: "missing_environment" | "query";
+}
+
+export class BlogDataError extends Error {
+  readonly details: BlogDataErrorDetails;
+
+  constructor(details: BlogDataErrorDetails) {
+    super(details.message);
+    this.name = "BlogDataError";
+    this.details = details;
+  }
+}
+
 export interface BlogPost {
   id: string;
   title: string;
@@ -14,7 +32,21 @@ export interface BlogPost {
 }
 
 export async function getPublishedPosts(limit?: number) {
-  const supabase = await createBlogClient();
+  let supabase;
+  try {
+    supabase = await createBlogClient();
+  } catch (error) {
+    const details: BlogDataErrorDetails = {
+      message: error instanceof Error ? error.message : "Missing blog environment configuration",
+      details: null,
+      hint: null,
+      code: null,
+      stage: "missing_environment",
+    };
+    console.error("[Hirakada Blog Error]", details);
+    throw new BlogDataError(details);
+  }
+
   let query = supabase
     .from("posts")
     .select("*")
@@ -28,14 +60,36 @@ export async function getPublishedPosts(limit?: number) {
   const { data, error } = await query;
 
   if (error) {
-    throw new Error(`Unable to load blog posts: ${error.message}`);
+    const details: BlogDataErrorDetails = {
+      message: error.message,
+      details: error.details ?? null,
+      hint: error.hint ?? null,
+      code: error.code ?? null,
+      stage: "query",
+    };
+    console.error("[Hirakada Blog Error]", details);
+    throw new BlogDataError(details);
   }
 
   return (data ?? []) as BlogPost[];
 }
 
 export async function getPublishedPostBySlug(slug: string) {
-  const supabase = await createBlogClient();
+  let supabase;
+  try {
+    supabase = await createBlogClient();
+  } catch (error) {
+    const details: BlogDataErrorDetails = {
+      message: error instanceof Error ? error.message : "Missing blog environment configuration",
+      details: null,
+      hint: null,
+      code: null,
+      stage: "missing_environment",
+    };
+    console.error("[Hirakada Blog Error]", details);
+    throw new BlogDataError(details);
+  }
+
   const { data, error } = await supabase
     .from("posts")
     .select("*")
@@ -44,9 +98,16 @@ export async function getPublishedPostBySlug(slug: string) {
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Unable to load blog article: ${error.message}`);
+    const details: BlogDataErrorDetails = {
+      message: error.message,
+      details: error.details ?? null,
+      hint: error.hint ?? null,
+      code: error.code ?? null,
+      stage: "query",
+    };
+    console.error("[Hirakada Blog Error]", details);
+    throw new BlogDataError(details);
   }
 
   return data as BlogPost | null;
 }
-
