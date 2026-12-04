@@ -55,7 +55,7 @@ export default function BlogTableOfContents({
   }
 
   return (
-    <aside className="w-full md:sticky md:top-[calc(var(--header-height)+2rem)] md:self-start">
+    <aside className="w-full md:fixed md:right-(--global-padding-x) md:top-1/2 md:z-40 md:w-56 md:-translate-y-1/2 md:rounded-2xl md:bg-background/90 md:p-4 md:shadow-base md:backdrop-blur-md">
       <button
         type="button"
         aria-expanded={open}
@@ -70,7 +70,7 @@ export default function BlogTableOfContents({
       <nav
         id="blog-table-of-contents"
         aria-label="Table of contents"
-        className={`${open ? "block" : "hidden"} py-4 md:block md:py-0`}
+        className={`${open ? "block" : "hidden"} py-4 md:block md:max-h-[calc(100dvh-4rem)] md:overflow-y-auto md:py-0`}
       >
         <p className="mb-4 hidden text-xs font-semibold uppercase tracking-[0.16em] text-(--text-muted) md:block">
           On this page
