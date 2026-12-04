@@ -58,14 +58,42 @@ export async function createBlogClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
     process.env.HIRAKADA_SUPABASE_ANON_KEY;
 
+  const safeSupabaseUrl = supabaseUrl
+    ? (() => {
+        try {
+          return new URL(supabaseUrl).origin;
+        } catch {
+          return "invalid URL";
+        }
+      })()
+    : null;
+
+  console.info("[Hirakada Blog Debug]", {
+    schema: "blog",
+    table: "posts",
+    stage: "client_configuration",
+    status: supabaseUrl && supabaseAnonKey ? "configured" : "missing_environment",
+    supabaseUrl: safeSupabaseUrl,
+  });
+
   if (!supabaseUrl || !supabaseAnonKey) {
     throw new Error(
       "Missing Supabase environment variables: NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY",
     );
   }
 
-  return createSupabaseClient(
+  const client = createSupabaseClient(
     supabaseUrl,
     supabaseAnonKey,
   ).schema("blog");
+
+  console.info("[Hirakada Blog Debug]", {
+    schema: "blog",
+    table: "posts",
+    stage: "client",
+    status: "ready",
+    supabaseUrl: safeSupabaseUrl,
+  });
+
+  return client;
 }

@@ -50,7 +50,15 @@ export async function generateMetadata({
       },
     };
   } catch (error) {
-    console.error("Unable to generate blog metadata:", error);
+    console.error("[Hirakada Blog Detail]", {
+      schema: "blog",
+      table: "posts",
+      stage: "metadata",
+      status: "failed",
+      slug,
+      message:
+        error instanceof Error ? error.message : "Unknown blog metadata error",
+    });
     return {};
   }
 }
@@ -62,7 +70,15 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   try {
     post = await getPublishedPostBySlug(slug);
   } catch (error) {
-    console.error("Blog article failed:", error);
+    console.error("[Hirakada Blog Detail]", {
+      schema: "blog",
+      table: "posts",
+      stage: "render",
+      status: "failed",
+      slug,
+      message:
+        error instanceof Error ? error.message : "Unknown blog detail error",
+    });
     notFound();
   }
 

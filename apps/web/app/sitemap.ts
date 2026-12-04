@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import fs from "node:fs";
 import path from "node:path";
-import { getPublishedPosts } from "@/lib/blog";
+import { BlogDataError, getPublishedPosts } from "@/lib/blog";
 
 const BASE_URL = "https://hirakada.com";
 
@@ -130,6 +130,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let articleEntries: MetadataRoute.Sitemap = [];
 
+  console.info("[Hirakada Blog Sitemap]", {
+    schema: "blog",
+    table: "posts",
+    stage: "fetch_posts",
+    status: "started",
+  });
+
   try {
     const posts = await getPublishedPosts();
     articleEntries = posts.map((post) => ({
@@ -138,8 +145,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.7,
     }));
+    console.info("[Hirakada Blog Sitemap]", {
+      schema: "blog",
+      table: "posts",
+      stage: "fetch_posts",
+      status: "success",
+      count: articleEntries.length,
+    });
   } catch (error) {
-    console.error("Unable to include blog articles in sitemap:", error);
+    console.error("[Hirakada Blog Sitemap]", {
+      schema: "blog",
+      table: "posts",
+      stage: "fetch_posts",
+      status: "failed",
+      error:
+        error instanceof BlogDataError
+          ? error.details
+          : {
+              message:
+                error instanceof Error
+                  ? error.message
+                  : "Unknown blog sitemap error",
+            },
+    });
   }
 
   return [

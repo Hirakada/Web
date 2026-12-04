@@ -26,11 +26,19 @@ export default async function BlogPage() {
   try {
     posts = await getPublishedPosts();
   } catch (error) {
-    if (error instanceof BlogDataError) {
-      console.error("[Hirakada Blog Listing Error]", error.details);
-    } else {
-      console.error("[Hirakada Blog Listing Error]", error);
-    }
+    console.error("[Hirakada Blog Listing]", {
+      schema: "blog",
+      table: "posts",
+      stage: "render",
+      status: "failed",
+      error:
+        error instanceof BlogDataError
+          ? error.details
+          : {
+              message:
+                error instanceof Error ? error.message : "Unknown blog listing error",
+            },
+    });
     return (
       <section className="px-(--global-padding-x) py-(--section-padding-y)">
         <div className="mx-auto w-full max-w-7xl">
