@@ -178,7 +178,10 @@ export default function BlogArticleBody({
   const components = createMarkdownComponents(headings, title);
 
   return (
-    <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-16">
+    <div
+      data-toc-boundary
+      className="grid gap-12 md:relative md:grid-cols-[minmax(0,1fr)_15rem] md:gap-16"
+    >
       <div className="min-w-0 max-w-[72ch]">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
