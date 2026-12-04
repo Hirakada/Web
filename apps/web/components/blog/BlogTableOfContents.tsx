@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
 import type { BlogHeading } from "@/lib/blog-content";
 
@@ -12,6 +13,7 @@ export default function BlogTableOfContents({
 }) {
   const [activeId, setActiveId] = useState(headings[0]?.id ?? null);
   const [open, setOpen] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
 
   useEffect(() => {
     const sections = headings
@@ -50,12 +52,42 @@ export default function BlogTableOfContents({
     return () => observer.disconnect();
   }, [headings]);
 
+  useEffect(() => {
+    const footer = document.querySelector("footer");
+    if (!footer) {
+      return;
+    }
+
+    const updateFooterVisibility = () => {
+      const bounds = footer.getBoundingClientRect();
+      setFooterVisible(
+        bounds.top < window.innerHeight && bounds.bottom > 0,
+      );
+    };
+
+    updateFooterVisibility();
+
+    window.addEventListener("scroll", updateFooterVisibility, {
+      passive: true,
+    });
+    window.addEventListener("resize", updateFooterVisibility);
+
+    return () => {
+      window.removeEventListener("scroll", updateFooterVisibility);
+      window.removeEventListener("resize", updateFooterVisibility);
+    };
+  }, []);
+
   if (headings.length === 0) {
     return null;
   }
 
   return (
-    <aside className="w-full md:fixed md:right-(--global-padding-x) md:top-1/2 md:z-40 md:w-56 md:-translate-y-1/2 md:rounded-2xl md:bg-background/90 md:p-4 md:shadow-base md:backdrop-blur-md">
+    <aside
+      className={`w-full md:fixed md:right-(--global-padding-x) md:top-1/2 md:z-50 md:w-56 md:-translate-y-1/2 md:rounded-2xl md:bg-background/90 md:p-1 md:shadow-base md:backdrop-blur-md ${
+        footerVisible ? "md:hidden" : ""
+      }`}
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -70,19 +102,19 @@ export default function BlogTableOfContents({
       <nav
         id="blog-table-of-contents"
         aria-label="Table of contents"
-        className={`${open ? "block" : "hidden"} py-4 md:block md:max-h-[calc(100dvh-4rem)] md:overflow-y-auto md:py-0`}
+        className={`${open ? "block" : "hidden"} py-4 md:block md:max-h-[calc(100dvh-2rem)] md:overflow-y-auto md:py-0`}
       >
-        <p className="mb-4 hidden text-xs font-semibold uppercase tracking-[0.16em] text-(--text-muted) md:block">
+        <p className="mb-2 hidden px-3 pt-2 text-xs font-semibold uppercase tracking-[0.16em] text-(--text-muted) md:block">
           On this page
         </p>
-        <ol className="space-y-1 border-l border-(--color-border) pl-4">
+        <ol className="space-y-1 border-l border-(--color-border) pl-4 md:border-0 md:pl-0">
           {headings.map((heading) => {
             const active = activeId === heading.id;
 
             return (
               <li
                 key={heading.id}
-                className={heading.level === 3 ? "ml-3" : undefined}
+                className={heading.level === 3 ? "ml-3 md:ml-2" : undefined}
               >
                 <Link
                   href={`#${heading.id}`}
@@ -91,13 +123,24 @@ export default function BlogTableOfContents({
                     setActiveId(heading.id);
                     setOpen(false);
                   }}
-                  className={`block border-l-2 py-1.5 pl-3 text-sm transition-colors ${
+                  className={`relative block border-l-2 py-1.5 pl-3 text-sm transition-colors md:flex md:min-h-11 md:items-center md:overflow-hidden md:rounded-xl md:border-0 md:px-3 md:py-2.5 md:text-xs md:font-medium ${
                     active
-                      ? "-ml-[18px] border-(--text-high-emphasis) text-(--text-high-emphasis)"
-                      : "-ml-[18px] border-transparent text-(--text-muted) hover:text-(--text-high-emphasis)"
+                      ? "-ml-[18px] border-(--text-high-emphasis) text-(--text-high-emphasis) md:ml-0 md:text-background md:shadow-(--shadow-quick-tab-active)"
+                      : "-ml-[18px] border-transparent text-(--text-muted) hover:text-(--text-high-emphasis) md:ml-0 md:hover:bg-muted/10 md:hover:text-foreground"
                   }`}
                 >
-                  {heading.title}
+                  {active && (
+                    <motion.span
+                      layoutId="journal-active-tab"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 hidden rounded-xl bg-foreground md:block"
+                    />
+                  )}
+                  <span className="relative z-10">{heading.title}</span>
                 </Link>
               </li>
             );
