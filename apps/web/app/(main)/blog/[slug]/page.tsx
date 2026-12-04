@@ -49,16 +49,7 @@ export async function generateMetadata({
         images: [image],
       },
     };
-  } catch (error) {
-    console.error("[Hirakada Blog Detail]", {
-      schema: "blog",
-      table: "posts",
-      stage: "metadata",
-      status: "failed",
-      slug,
-      message:
-        error instanceof Error ? error.message : "Unknown blog metadata error",
-    });
+  } catch {
     return {};
   }
 }
@@ -69,16 +60,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   try {
     post = await getPublishedPostBySlug(slug);
-  } catch (error) {
-    console.error("[Hirakada Blog Detail]", {
-      schema: "blog",
-      table: "posts",
-      stage: "render",
-      status: "failed",
-      slug,
-      message:
-        error instanceof Error ? error.message : "Unknown blog detail error",
-    });
+  } catch {
     notFound();
   }
 

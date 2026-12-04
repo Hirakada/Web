@@ -29,10 +29,7 @@ export default async function HomePage() {
   ] = await Promise.all([
     getCachedAttributes(supabase),
     getCachedProjectCards(supabase),
-    getPublishedPosts(3).catch((error) => {
-      console.error("Unable to load latest blog articles:", error);
-      return [];
-    }),
+    getPublishedPosts(3, "homepage").catch(() => []),
   ]);
 
 

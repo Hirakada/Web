@@ -1,11 +1,13 @@
 import { createBlogClient } from "@/lib/Supabase/server";
 
+type BlogQueryStage = "listing" | "detail" | "sitemap" | "homepage";
+
 export interface BlogDataErrorDetails {
   message: string;
   details: string | null;
   hint: string | null;
   code: string | null;
-  stage: "missing_environment" | "query";
+  stage: "client" | "query";
 }
 
 export class BlogDataError extends Error {
@@ -31,151 +33,126 @@ export interface BlogPost {
   updated_at: string;
 }
 
-function logBlogError(
-  prefix: "[Hirakada Blog Listing]" | "[Hirakada Blog Detail]",
-  context: Record<string, unknown>,
-  details: BlogDataErrorDetails,
-) {
-  const errorDetails = {
+function getSafeSupabaseUrl() {
+  const supabaseUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL ??
+    process.env.HIRAKADA_SUPABASE_URL;
+
+  if (!supabaseUrl) {
+    return null;
+  }
+
+  try {
+    return new URL(supabaseUrl).origin;
+  } catch {
+    return "invalid URL";
+  }
+}
+
+function getErrorField(error: unknown, field: string): string | null {
+  if (
+    typeof error !== "object" ||
+    error === null ||
+    !(field in error)
+  ) {
+    return null;
+  }
+
+  const value = Reflect.get(error, field);
+  return typeof value === "string" ? value : null;
+}
+
+function failBlogQuery(
+  stage: BlogQueryStage,
+  error: unknown,
+  errorStage: BlogDataErrorDetails["stage"] = "query",
+  slug?: string,
+): never {
+  const details: BlogDataErrorDetails = {
+    message:
+      error instanceof Error
+        ? error.message
+        : getErrorField(error, "message") ?? "Supabase blog query failed",
+    details: getErrorField(error, "details"),
+    hint: getErrorField(error, "hint"),
+    code: getErrorField(error, "code"),
+    stage: errorStage,
+  };
+
+  console.error("[Hirakada Blog] ERROR", {
+    status: "FAILED",
+    stage,
+    schema: "blog",
+    table: "posts",
+    supabaseUrl: getSafeSupabaseUrl(),
+    ...(slug ? { slug } : {}),
     code: details.code,
     message: details.message,
     details: details.details,
     hint: details.hint,
-  };
-
-  console.error(prefix, {
-    schema: "blog",
-    table: "posts",
-    ...context,
-    status: "failed",
-    error: errorDetails,
   });
-  console.error("[Hirakada Blog Error]", {
+
+  throw new BlogDataError(details);
+}
+
+function logBlogSuccess(
+  stage: BlogQueryStage,
+  fields: Record<string, unknown>,
+) {
+  console.info("[Hirakada Blog] SUCCESS", {
+    status: "SUCCESS",
+    stage,
     schema: "blog",
     table: "posts",
-    stage: details.stage,
-    ...errorDetails,
+    supabaseUrl: getSafeSupabaseUrl(),
+    ...fields,
   });
 }
 
-export async function getPublishedPosts(limit?: number) {
-  const queryContext = {
-    stage: "query",
-    published: true,
-    ...(limit ? { limit } : {}),
-  };
-  console.info("[Hirakada Blog Listing]", {
-    schema: "blog",
-    table: "posts",
-    ...queryContext,
-    status: "started",
-  });
-
-  let supabase;
-  try {
-    supabase = await createBlogClient();
-  } catch (error) {
-    const details: BlogDataErrorDetails = {
-      message: error instanceof Error ? error.message : "Missing blog environment configuration",
-      details: null,
-      hint: null,
-      code: null,
-      stage: "missing_environment",
-    };
-    logBlogError("[Hirakada Blog Listing]", queryContext, details);
-    throw new BlogDataError(details);
-  }
-
-  let query = supabase
-    .from("posts")
-    .select("*")
-    .eq("published", true)
-    .order("created_at", { ascending: false });
-
-  if (limit) {
-    query = query.limit(limit);
-  }
-
+export async function getPublishedPosts(
+  limit?: number,
+  stage: "listing" | "sitemap" | "homepage" = "listing",
+) {
+  const supabase = await createBlogClient().catch((error: unknown) =>
+    failBlogQuery(stage, error, "client"),
+  );
   let result;
+
   try {
+    let query = supabase
+      .from("posts")
+      .select("*")
+      .eq("published", true)
+      .order("created_at", { ascending: false });
+
+    if (limit) {
+      query = query.limit(limit);
+    }
+
     result = await query;
   } catch (error) {
-    const details: BlogDataErrorDetails = {
-      message: error instanceof Error ? error.message : "Supabase blog query failed",
-      details: null,
-      hint: null,
-      code: null,
-      stage: "query",
-    };
-    logBlogError("[Hirakada Blog Listing]", queryContext, details);
-    throw new BlogDataError(details);
+    failBlogQuery(stage, error);
   }
 
-  const { data, error } = result;
-
-  if (error) {
-    const details: BlogDataErrorDetails = {
-      message: error.message,
-      details: error.details ?? null,
-      hint: error.hint ?? null,
-      code: error.code ?? null,
-      stage: "query",
-    };
-    logBlogError("[Hirakada Blog Listing]", queryContext, details);
-    throw new BlogDataError(details);
+  if (result.error) {
+    failBlogQuery(stage, result.error);
   }
 
-  const posts = (data ?? []) as BlogPost[];
-  console.info("[Hirakada Blog Listing]", {
-    schema: "blog",
-    table: "posts",
-    ...queryContext,
-    status: "success",
+  const posts = (result.data ?? []) as BlogPost[];
+  logBlogSuccess(stage, {
+    published: true,
     count: posts.length,
   });
-
-  if (data === null) {
-    console.warn("[Hirakada Blog Listing]", {
-      schema: "blog",
-      table: "posts",
-      ...queryContext,
-      status: "success_without_data",
-      count: 0,
-    });
-  }
 
   return posts;
 }
 
 export async function getPublishedPostBySlug(slug: string) {
-  const queryContext = {
-    stage: "query",
-    slug,
-    published: true,
-  };
-  console.info("[Hirakada Blog Detail]", {
-    schema: "blog",
-    table: "posts",
-    ...queryContext,
-    status: "started",
-  });
-
-  let supabase;
-  try {
-    supabase = await createBlogClient();
-  } catch (error) {
-    const details: BlogDataErrorDetails = {
-      message: error instanceof Error ? error.message : "Missing blog environment configuration",
-      details: null,
-      hint: null,
-      code: null,
-      stage: "missing_environment",
-    };
-    logBlogError("[Hirakada Blog Detail]", queryContext, details);
-    throw new BlogDataError(details);
-  }
-
+  const supabase = await createBlogClient().catch((error: unknown) =>
+    failBlogQuery("detail", error, "client", slug),
+  );
   let result;
+
   try {
     result = await supabase
       .from("posts")
@@ -184,39 +161,29 @@ export async function getPublishedPostBySlug(slug: string) {
       .eq("slug", slug)
       .maybeSingle();
   } catch (error) {
-    const details: BlogDataErrorDetails = {
-      message: error instanceof Error ? error.message : "Supabase blog query failed",
-      details: null,
-      hint: null,
-      code: null,
-      stage: "query",
-    };
-    logBlogError("[Hirakada Blog Detail]", queryContext, details);
-    throw new BlogDataError(details);
+    failBlogQuery("detail", error, "query", slug);
   }
 
-  const { data, error } = result;
-
-  if (error) {
-    const details: BlogDataErrorDetails = {
-      message: error.message,
-      details: error.details ?? null,
-      hint: error.hint ?? null,
-      code: error.code ?? null,
-      stage: "query",
-    };
-    logBlogError("[Hirakada Blog Detail]", queryContext, details);
-    throw new BlogDataError(details);
+  if (result.error) {
+    failBlogQuery("detail", result.error, "query", slug);
   }
 
-  const post = data as BlogPost | null;
-  console.info("[Hirakada Blog Detail]", {
-    schema: "blog",
-    table: "posts",
-    ...queryContext,
-    status: "success",
-    found: post !== null,
+  if (!result.data) {
+    console.warn("[Hirakada Blog] NOT_FOUND", {
+      status: "NOT_FOUND",
+      stage: "detail",
+      schema: "blog",
+      table: "posts",
+      supabaseUrl: getSafeSupabaseUrl(),
+      slug,
+    });
+    return null;
+  }
+
+  logBlogSuccess("detail", {
+    slug,
+    found: true,
   });
 
-  return post;
+  return result.data as BlogPost;
 }
