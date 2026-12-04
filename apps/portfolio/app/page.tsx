@@ -43,9 +43,8 @@ export default async function Page() {
             sm:leading-7
           "
         >
-          Browse all projects ranging from web
-          development, UI/UX, branding, graphic
-          design, and experimental work.
+          Explore projects across frontend web development,
+          digital marketing, creative content, and UI/UX design.
         </p>
       </div>
 

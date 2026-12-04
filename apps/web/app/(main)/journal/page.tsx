@@ -11,13 +11,13 @@ export const metadata: Metadata = {
   description:
     "Editorial notes on UI/UX design, frontend development, and building meaningful digital products.",
   alternates: {
-    canonical: "https://hirakada.com/blog",
+    canonical: "https://hirakada.com/journal",
   },
   openGraph: {
     title: "Journal | Hirakada",
     description:
       "Editorial notes on UI/UX design, frontend development, and building meaningful digital products.",
-    url: "https://hirakada.com/blog",
+    url: "https://hirakada.com/journal",
   },
 };
 

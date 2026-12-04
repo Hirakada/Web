@@ -33,16 +33,16 @@ export const metadata: Metadata = {
 
 
   description:
-    "Explore software engineering projects, web applications, UI/UX case studies, and digital products created by Hizkya Raka Priananda.",
+    "Explore digital marketing, creative content, UI/UX design, and frontend web development projects by Hizkya Raka Priananda.",
 
 
   keywords: [
     "Hizkya Raka Priananda Portfolio",
-    "Software Engineering Projects",
-    "Next.js Projects",
-    "React Applications",
+    "Digital Marketing",
+    "Creative Content",
+    "UI UX Design",
+    "Frontend Development",
     "Web Development",
-    "UI UX Case Studies",
   ],
 
 
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
       "Portfolio | Hizkya Raka Priananda",
 
     description:
-      "A collection of software engineering projects, web applications, UI/UX designs, and digital experiences created by Hizkya Raka Priananda.",
+      "A collection of digital marketing, creative content, UI/UX design, and frontend web development projects by Hizkya Raka Priananda.",
 
     url:
       "/",
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
       "Portfolio | Hizkya Raka Priananda",
 
     description:
-      "Explore software engineering projects, web applications, UI/UX case studies, and digital products.",
+      "Explore digital marketing, creative content, UI/UX design, and frontend web development.",
   },
 };
 

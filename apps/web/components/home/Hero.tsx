@@ -25,7 +25,7 @@ export default function Hero() {
     const shouldReduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (shouldReduceMotion) {
-      element.textContent = "UI/UX Designer";
+      element.textContent = "Digital Marketing";
       return;
     }
 
@@ -33,9 +33,10 @@ export default function Hero() {
     const startTyping = () => {
       typed = new Typed(element, {
         strings: [
-          "UI/UX Designer",
-          "Web Developer",
-          "Graphic Designer",
+          "Digital Marketing",
+          "Creative Content",
+          "UI/UX Design",
+          "Frontend Development",
         ],
         typeSpeed: 80,
         backSpeed: 50,
@@ -124,7 +125,7 @@ export default function Hero() {
             greeting
           "
         >
-          Hi! I am
+          Working across
         </h2>
 
 
@@ -138,7 +139,7 @@ export default function Hero() {
 
           <span
             ref={roleRef}
-            aria-label="UI / UX Designer"
+            aria-label="Digital Marketing, Creative Content, UI/UX Design, Frontend Development"
             className="
               auto-type
 
@@ -155,7 +156,7 @@ export default function Hero() {
               opacity-100
             "
           >
-            UI/UX Designer
+            Digital Marketing
           </span>
 
         </h1>

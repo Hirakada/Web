@@ -41,6 +41,7 @@ export interface BlogPostSummary {
 
 export interface BlogPost extends BlogPostSummary {
   content: string;
+  author_name?: string | null;
 }
 
 function getSafeSupabaseUrl() {

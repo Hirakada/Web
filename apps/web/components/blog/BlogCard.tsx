@@ -14,7 +14,7 @@ export default function BlogCard({
 
   return (
     <article className="group border-t border-(--color-border) pt-5">
-      <Link href={`/blog/${post.slug}`} className="block">
+      <Link href={`/journal/${post.slug}`} className="block">
         <div className="relative mb-5 aspect-[16/10] overflow-hidden bg-(--color-surface)">
           {post.cover_image ? (
             <Image

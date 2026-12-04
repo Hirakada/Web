@@ -13,7 +13,7 @@ export const SITE = {
 
 
   description:
-    "Official portfolio of Hizkya Raka Priananda, showcasing software engineering projects, modern web applications, UI/UX design, and digital innovation.",
+    "Portfolio of Hizkya Raka Priananda, focused on digital marketing, creative content, UI/UX design, and frontend web development.",
 
 
   locale:
@@ -23,18 +23,17 @@ export const SITE = {
   keywords: [
     "Hizkya Raka Priananda",
     "Hirakada",
-    "Software Engineer",
-    "Full Stack Developer",
+    "Digital Marketing",
+    "Creative Content",
+    "UI UX Design",
     "Frontend Developer",
-    "Backend Developer",
-    "Web Developer",
+    "Frontend Development",
     "Next.js",
     "React",
     "TypeScript",
     "Tailwind CSS",
-    "UI UX Design",
-    "Software Engineering Portfolio",
-    "Digital Innovation",
+    "Digital Marketing Portfolio",
+    "Creative Content Portfolio",
   ],
 
 

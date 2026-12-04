@@ -12,7 +12,7 @@ export default function BlogFeaturedArticle({
   return (
     <article className="grid gap-8 border-y border-(--color-border) py-7 md:grid-cols-[1.08fr_0.92fr] md:items-center md:gap-12 md:py-10">
       <Link
-        href={`/blog/${post.slug}`}
+        href={`/journal/${post.slug}`}
         aria-label={`Read ${post.title}`}
         className="group relative block aspect-[16/10] overflow-hidden bg-(--color-surface) md:aspect-[1.35]"
       >
@@ -57,7 +57,7 @@ export default function BlogFeaturedArticle({
 
         <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-(--text-heading) md:text-4xl">
           <Link
-            href={`/blog/${post.slug}`}
+            href={`/journal/${post.slug}`}
             className="transition-colors hover:text-(--text-medium-emphasis)"
           >
             {post.title}
@@ -69,7 +69,7 @@ export default function BlogFeaturedArticle({
           </p>
         )}
         <Link
-          href={`/blog/${post.slug}`}
+          href={`/journal/${post.slug}`}
           className="mt-7 inline-flex min-h-11 items-center gap-2 border-b border-(--color-border-strong) text-sm font-semibold text-(--text-high-emphasis) transition-colors hover:text-(--text-medium-emphasis)"
         >
           Read article

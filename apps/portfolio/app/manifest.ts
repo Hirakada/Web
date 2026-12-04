@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Hirakada",
 
     description:
-      "Official portfolio of Hizkya Raka Priananda, showcasing software engineering projects, modern web applications, UI/UX design, and digital innovation.",
+      "Portfolio focused on digital marketing, creative content, UI/UX design, and frontend web development.",
 
     start_url: "/",
 

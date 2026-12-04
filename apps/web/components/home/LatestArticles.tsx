@@ -21,7 +21,7 @@ export default function LatestArticles({ posts }: { posts: BlogPost[] }) {
             </h2>
           </div>
           <Link
-            href="/blog"
+            href="/journal"
             className="min-h-11 shrink-0 border-b border-(--color-border-strong) py-3 text-sm font-semibold text-(--text-high-emphasis) transition-colors hover:text-(--text-medium-emphasis)"
           >
             View all articles

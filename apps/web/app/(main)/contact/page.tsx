@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact Hizkya Raka Priananda and Hirakada.",
+  description:
+    "Contact Hizkya Raka Priananda about digital marketing, creative content, UI/UX design, and frontend development.",
   alternates: { canonical: "https://hirakada.com/contact" },
 };
 
@@ -12,8 +13,8 @@ export default function ContactPage() {
       <div className="mx-auto max-w-3xl text-center">
         <h1>Contact</h1>
         <p className="mt-5 text-(--text-medium-emphasis)">
-          Let&apos;s discuss UI/UX design, frontend development, brand identity,
-          or digital strategy.
+          Let&apos;s discuss digital marketing, creative content, UI/UX design,
+          or frontend web development.
         </p>
         <a
           href="mailto:hizkyaraka@gmail.com"

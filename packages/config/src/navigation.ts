@@ -15,6 +15,6 @@ export const navigation = [
   },
   {
     label: "Journal",
-    href: `${DOMAIN.web}/blog`,
+    href: `${DOMAIN.web}/journal`,
   },
 ] as const;

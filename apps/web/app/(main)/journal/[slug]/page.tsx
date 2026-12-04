@@ -30,7 +30,8 @@ export async function generateMetadata({
       return {};
     }
 
-    const canonical = `https://hirakada.com/blog/${post.slug}`;
+    const authorName = post.author_name?.trim() || "Hirakada";
+    const canonical = `https://hirakada.com/journal/${post.slug}`;
     const image = post.cover_image ?? "/brand/web-app-manifest-512x512.png";
 
     return {
@@ -44,7 +45,7 @@ export async function generateMetadata({
         type: "article",
         publishedTime: post.created_at,
         modifiedTime: post.updated_at,
-        authors: ["Hizkya Raka Priananda"],
+        authors: [authorName],
         images: [{ url: image, alt: post.title }],
       },
       twitter: {
@@ -102,6 +103,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const readingMinutes = getReadingMinutes(post.content);
   const publishedDate = formatBlogDate(post.created_at);
   const updatedDate = formatBlogDate(post.updated_at);
+  const authorName = post.author_name?.trim() || "Hirakada";
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -114,7 +116,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       : ["https://hirakada.com/brand/web-app-manifest-512x512.png"],
     author: {
       "@type": "Person",
-      name: "Hizkya Raka Priananda",
+      name: authorName,
       url: "https://hirakada.com",
     },
     publisher: {
@@ -122,7 +124,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       name: "Hirakada",
       url: "https://hirakada.com",
     },
-    mainEntityOfPage: `https://hirakada.com/blog/${post.slug}`,
+    mainEntityOfPage: `https://hirakada.com/journal/${post.slug}`,
   };
 
   return (
@@ -148,7 +150,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <li aria-hidden="true">/</li>
             <li>
               <Link
-                href="/blog"
+                href="/journal"
                 className="transition-colors hover:text-(--text-high-emphasis)"
               >
                 Journal
@@ -180,7 +182,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </p>
           )}
           <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-(--text-muted)">
-            <span>By Hizkya Raka Priananda</span>
+            <span>By {authorName}</span>
             <span aria-hidden="true">/</span>
             <time dateTime={post.created_at}>{publishedDate}</time>
             {updatedDate !== publishedDate && (
@@ -228,7 +230,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           >
             {previousPost ? (
               <Link
-                href={`/blog/${previousPost.slug}`}
+                href={`/journal/${previousPost.slug}`}
                 className="group min-h-20"
               >
                 <span className="text-xs uppercase tracking-[0.14em] text-(--text-muted)">
@@ -243,7 +245,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             )}
             {nextPost && (
               <Link
-                href={`/blog/${nextPost.slug}`}
+                href={`/journal/${nextPost.slug}`}
                 className="group min-h-20 text-left sm:text-right"
               >
                 <span className="text-xs uppercase tracking-[0.14em] text-(--text-muted)">
@@ -281,7 +283,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
         <div className="mx-auto mt-12 max-w-4xl border-t border-(--color-border) pt-6">
           <Link
-            href="/blog"
+            href="/journal"
             className="text-sm font-semibold text-(--text-high-emphasis) underline decoration-(--color-border-strong) underline-offset-4 transition-colors hover:text-(--text-medium-emphasis)"
           >
             Return to all articles

@@ -56,9 +56,8 @@ export default function FeaturedProject({
             text-(--text-medium-emphasis)
           "
         >
-          Here&apos;s a curated selection of my most impactful
-          and innovative projects, highlighting key skills
-          and creative solutions.
+          A selection of projects across digital marketing,
+          creative content, UI/UX, and frontend development.
         </p>
       </div>
 
@@ -75,15 +74,19 @@ export default function FeaturedProject({
         "
       >
         <AttributeTag>
+          Digital Marketing
+        </AttributeTag>
+
+        <AttributeTag>
+          Creative Content
+        </AttributeTag>
+
+        <AttributeTag>
           UI/UX Design
         </AttributeTag>
 
         <AttributeTag>
-          Web Development
-        </AttributeTag>
-
-        <AttributeTag>
-          Graphic Design
+          Frontend Development
         </AttributeTag>
       </div>
 

@@ -102,15 +102,14 @@ export default function About() {
 
           <p className="text-body text-muted mt-8 text-justify">
             I&apos;m <strong>Hizkya Raka Priananda</strong>, a Digital Business
-            Innovation student passionate about creating meaningful digital
-            experiences through modern web development, UI/UX design, branding,
-            and strategic thinking.
+            Innovation student focused on digital marketing, creative content,
+            UI/UX design, and frontend web development.
           </p>
 
           <p className="text-body text-muted mt-6 text-justify">
-            I enjoy transforming ideas into intuitive products that balance user
-            experience, aesthetics, and business value while continuously
-            exploring emerging technologies and design systems.
+            I connect audience-focused strategy, compelling content, intuitive
+            interfaces, and thoughtful frontend implementation to create clear
+            digital experiences.
           </p>
 
           <motion.div
@@ -132,10 +131,10 @@ export default function About() {
             className="mt-10 grid grid-cols-1 gap-x-5 gap-y-5 text-sm sm:grid-cols-2 md:text-base"
           > 
             {[
-              "UI / UX Design",
+              "Digital Marketing",
+              "Creative Content",
+              "UI/UX Design",
               "Frontend Development",
-              "Brand Identity",
-              "Digital Strategy",
             ].map((item) => (
               <motion.div
                 key={item}

@@ -133,7 +133,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const posts = await getPublishedPosts(undefined, "sitemap");
     articleEntries = posts.map((post) => ({
-      url: `${BASE_URL}/blog/${post.slug}`,
+      url: `${BASE_URL}/journal/${post.slug}`,
       lastModified: new Date(post.updated_at),
       changeFrequency: "weekly",
       priority: 0.7,
