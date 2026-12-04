@@ -23,13 +23,30 @@ export const metadata: Metadata = {
 export default async function BlogPage() {
   let posts;
 
+  console.info("[Hirakada Blog Listing]", {
+    schema: "blog",
+    table: "posts",
+    source: "blog_page",
+    stage: "fetch",
+    status: "started",
+  });
+
   try {
     posts = await getPublishedPosts();
+    console.info("[Hirakada Blog Listing]", {
+      schema: "blog",
+      table: "posts",
+      source: "blog_page",
+      stage: "fetch",
+      status: "success",
+      count: posts.length,
+    });
   } catch (error) {
     console.error("[Hirakada Blog Listing]", {
       schema: "blog",
       table: "posts",
-      stage: "render",
+      source: "blog_page",
+      stage: "fetch",
       status: "failed",
       error:
         error instanceof BlogDataError
