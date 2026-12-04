@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import BlogCard from "@/components/blog/BlogCard";
+import BlogFetchDebug from "@/components/blog/BlogFetchDebug";
 import { BlogDataError, getPublishedPosts } from "@/lib/blog";
 
 export const revalidate = 60;
@@ -58,6 +59,7 @@ export default async function BlogPage() {
     });
     return (
       <section className="px-(--global-padding-x) py-(--section-padding-y)">
+        <BlogFetchDebug status="failed" />
         <div className="mx-auto w-full max-w-7xl">
           <h1>Blog</h1>
           <p className="mt-4 text-(--text-medium-emphasis)">
@@ -70,6 +72,7 @@ export default async function BlogPage() {
 
   return (
     <section className="px-(--global-padding-x) py-(--section-padding-y)">
+      <BlogFetchDebug status="success" count={posts.length} />
       <div className="mx-auto w-full max-w-7xl">
         <h1>Blog</h1>
         {posts.length === 0 ? (
