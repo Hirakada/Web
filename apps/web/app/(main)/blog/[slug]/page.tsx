@@ -151,7 +151,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 href="/blog"
                 className="transition-colors hover:text-(--text-high-emphasis)"
               >
-                Blog
+                Journal
               </Link>
             </li>
             {post.category && (

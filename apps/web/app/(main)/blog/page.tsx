@@ -7,16 +7,16 @@ import { getPublishedPosts } from "@/lib/blog";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Blog",
+  title: "Journal",
   description:
     "Editorial notes on UI/UX design, frontend development, and building meaningful digital products.",
   alternates: {
     canonical: "https://hirakada.com/blog",
   },
   openGraph: {
-    title: "Blog | Hirakada",
+    title: "Journal | Hirakada",
     description:
-      "Articles about UI/UX design, frontend development, brand identity, and digital strategy.",
+      "Editorial notes on UI/UX design, frontend development, and building meaningful digital products.",
     url: "https://hirakada.com/blog",
   },
 };
@@ -29,17 +29,12 @@ export default async function BlogPage() {
   } catch {
     return (
       <section className="px-(--global-padding-x) py-(--section-padding-y)">
-        <div className="mx-auto w-full max-w-6xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
-            Hirakada / Journal
-          </p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">
-            Blog
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-7 text-(--text-medium-emphasis)">
+        <header className="relative top-auto z-auto mx-auto flex-col items-center justify-center bg-transparent text-center backdrop-blur-none">
+          <h1 className="text-display mt-6">Journal</h1>
+          <p className="text-body text-muted mx-auto mt-8 max-w-2xl">
             Articles are temporarily unavailable. Please try again later.
           </p>
-        </div>
+        </header>
       </section>
     );
   }
@@ -49,16 +44,11 @@ export default async function BlogPage() {
   return (
     <section className="px-(--global-padding-x) py-(--section-padding-y)">
       <div className="mx-auto w-full max-w-6xl">
-        <header className="relative top-auto z-auto flex-col items-start justify-start border-b border-(--color-border) bg-transparent pb-9 pt-0 backdrop-blur-none md:pb-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
-            Hirakada / Journal
-          </p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">
-            Blog
-          </h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-(--text-medium-emphasis) md:text-lg md:leading-8">
-            Ideas on interface design, frontend craft, and building meaningful
-            digital products.
+        <header className="relative top-auto z-auto flex-col items-center justify-center border-b border-(--color-border) bg-transparent pb-9 pt-0 text-center backdrop-blur-none md:pb-12">
+          <h1 className="text-display mt-6">Journal</h1>
+          <p className="text-body text-muted mx-auto mt-8 max-w-3xl">
+            Notes on design, technology, and the craft of building meaningful
+            digital experiences.
           </p>
         </header>
 

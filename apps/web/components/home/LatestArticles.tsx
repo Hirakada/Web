@@ -14,7 +14,7 @@ export default function LatestArticles({ posts }: { posts: BlogPost[] }) {
         <div className="flex flex-wrap items-end justify-between gap-5 border-t border-(--color-border) pt-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--text-muted)">
-              Hirakada / Journal
+              From the journal
             </p>
             <h2 className="mt-2 text-2xl font-semibold text-(--text-heading) md:text-3xl">
               Latest articles
