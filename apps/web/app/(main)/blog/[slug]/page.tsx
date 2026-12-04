@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import ReactMarkdown from "react-markdown";
-import rehypeSanitize from "rehype-sanitize";
-import remarkGfm from "remark-gfm";
 
 import AdSenseUnit from "@/components/blog/AdSenseUnit";
-import { getPublishedPostBySlug } from "@/lib/blog";
+import BlogArticleBody from "@/components/blog/BlogArticleBody";
+import BlogCard from "@/components/blog/BlogCard";
+import {
+  getPublishedPostBySlug,
+  getPublishedPostIndex,
+  type BlogPostSummary,
+} from "@/lib/blog";
+import { formatBlogDate, getReadingMinutes } from "@/lib/blog-content";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -68,14 +73,35 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     notFound();
   }
 
-  const date = new Intl.DateTimeFormat("en", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(new Date(post.created_at));
+  let publishedPosts: BlogPostSummary[] = [];
+  try {
+    publishedPosts = await getPublishedPostIndex();
+  } catch {
+    publishedPosts = [];
+  }
+
+  const currentIndex = publishedPosts.findIndex(
+    (article) => article.slug === post.slug,
+  );
+  const previousPost =
+    currentIndex >= 0 ? publishedPosts[currentIndex + 1] ?? null : null;
+  const nextPost =
+    currentIndex > 0 ? publishedPosts[currentIndex - 1] ?? null : null;
+  const relatedPosts = post.category
+    ? publishedPosts
+        .filter(
+          (article) =>
+            article.slug !== post.slug &&
+            article.category === post.category,
+        )
+        .slice(0, 3)
+    : [];
 
   const slot = process.env.NEXT_PUBLIC_ADSENSE_SLOT?.trim();
   const substantial = post.content.trim().length >= 1500;
+  const readingMinutes = getReadingMinutes(post.content);
+  const publishedDate = formatBlogDate(post.created_at);
+  const updatedDate = formatBlogDate(post.updated_at);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -100,29 +126,77 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   };
 
   return (
-    <article className="px-(--global-padding-x) py-(--section-padding-y)">
+    <article className="px-(--global-padding-x) pb-(--section-padding-y)">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto w-full max-w-4xl">
-        <header>
+      <div className="mx-auto w-full max-w-6xl">
+        <nav
+          aria-label="Breadcrumb"
+          className="py-5 text-xs text-(--text-muted) md:py-7"
+        >
+          <ol className="flex flex-wrap items-center gap-2">
+            <li>
+              <Link
+                href="/"
+                className="transition-colors hover:text-(--text-high-emphasis)"
+              >
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link
+                href="/blog"
+                className="transition-colors hover:text-(--text-high-emphasis)"
+              >
+                Blog
+              </Link>
+            </li>
+            {post.category && (
+              <>
+                <li aria-hidden="true">/</li>
+                <li className="text-(--text-medium-emphasis)">
+                  {post.category}
+                </li>
+              </>
+            )}
+          </ol>
+        </nav>
+
+        <header className="relative top-auto z-auto mx-auto flex-col items-start justify-start border-b border-(--color-border) bg-transparent pb-9 pt-8 backdrop-blur-none md:pb-12 md:pt-12">
           {post.category && (
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-medium-emphasis)">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
               {post.category}
             </p>
           )}
-          <h1 className="mt-3">{post.title}</h1>
+          <h1 className="mt-4 text-4xl font-semibold leading-[1.08] tracking-tight text-(--text-heading) sm:text-5xl md:text-6xl">
+            {post.title}
+          </h1>
           {post.excerpt && (
-            <p className="mt-5 text-lg text-(--text-medium-emphasis)">
+            <p className="mt-6 max-w-3xl text-lg leading-8 text-(--text-medium-emphasis) md:text-xl">
               {post.excerpt}
             </p>
           )}
-          <time dateTime={post.created_at} className="mt-5 block text-sm text-(--text-muted)">
-            {date}
-          </time>
+          <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-(--text-muted)">
+            <span>By Hizkya Raka Priananda</span>
+            <span aria-hidden="true">/</span>
+            <time dateTime={post.created_at}>{publishedDate}</time>
+            {updatedDate !== publishedDate && (
+              <>
+                <span aria-hidden="true">/</span>
+                <span>
+                  Updated{" "}
+                  <time dateTime={post.updated_at}>{updatedDate}</time>
+                </span>
+              </>
+            )}
+            <span aria-hidden="true">/</span>
+            <span>{readingMinutes} min read</span>
+          </div>
           {post.cover_image && (
-            <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl">
+            <div className="relative mt-9 aspect-[16/9] overflow-hidden bg-(--color-surface)">
               <Image
                 src={post.cover_image}
                 alt={post.title}
@@ -133,21 +207,92 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               />
             </div>
           )}
-          {substantial && slot && <AdSenseUnit slot={slot} className="mt-8" />}
         </header>
 
-        {post.content.trim() && (
-          <div className="prose prose-invert mt-10 max-w-none text-(--text-medium-emphasis) [&_a]:text-(--text-high-emphasis) [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-(--color-border-strong) [&_blockquote]:pl-5 [&_h2]:mt-10 [&_h2]:text-(--text-heading) [&_h3]:mt-8 [&_h3]:text-(--text-heading) [&_h4]:mt-6 [&_h4]:text-(--text-heading) [&_li]:my-1 [&_p]:my-5 [&_table]:w-full [&_th]:border [&_td]:border [&_th]:p-3 [&_td]:p-3 [&_code]:rounded [&_code]:bg-(--color-primary-subtle) [&_code]:px-1 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-(--color-surface) [&_pre]:p-5">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeSanitize]}
-            >
-              {post.content}
-            </ReactMarkdown>
+        {substantial && slot && (
+          <div className="mx-auto max-w-4xl">
+            <AdSenseUnit slot={slot} className="mt-8" />
           </div>
         )}
 
-        {substantial && slot && <AdSenseUnit slot={slot} />}
+        {post.content.trim() && (
+          <div className="mx-auto mt-10 max-w-6xl md:mt-14">
+            <BlogArticleBody content={post.content} title={post.title} />
+          </div>
+        )}
+
+        {(previousPost || nextPost) && (
+          <nav
+            aria-label="Article navigation"
+            className="mx-auto mt-16 grid max-w-4xl gap-5 border-y border-(--color-border) py-6 sm:grid-cols-2 md:mt-20"
+          >
+            {previousPost ? (
+              <Link
+                href={`/blog/${previousPost.slug}`}
+                className="group min-h-20"
+              >
+                <span className="text-xs uppercase tracking-[0.14em] text-(--text-muted)">
+                  Previous article
+                </span>
+                <span className="mt-2 block font-semibold text-(--text-high-emphasis) transition-colors group-hover:text-(--text-medium-emphasis)">
+                  {previousPost.title}
+                </span>
+              </Link>
+            ) : (
+              <span />
+            )}
+            {nextPost && (
+              <Link
+                href={`/blog/${nextPost.slug}`}
+                className="group min-h-20 text-left sm:text-right"
+              >
+                <span className="text-xs uppercase tracking-[0.14em] text-(--text-muted)">
+                  Next article
+                </span>
+                <span className="mt-2 block font-semibold text-(--text-high-emphasis) transition-colors group-hover:text-(--text-medium-emphasis)">
+                  {nextPost.title}
+                </span>
+              </Link>
+            )}
+          </nav>
+        )}
+
+        {relatedPosts.length > 0 && (
+          <section
+            aria-labelledby="related-articles-heading"
+            className="mx-auto mt-16 max-w-6xl border-t border-(--color-border) pt-8 md:mt-20"
+          >
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--text-muted)">
+              {post.category}
+            </p>
+            <h2
+              id="related-articles-heading"
+              className="mt-2 text-2xl font-semibold text-(--text-heading) md:text-3xl"
+            >
+              Related articles
+            </h2>
+            <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedPosts.map((article) => (
+                <BlogCard key={article.id} post={article} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div className="mx-auto mt-12 max-w-4xl border-t border-(--color-border) pt-6">
+          <Link
+            href="/blog"
+            className="text-sm font-semibold text-(--text-high-emphasis) underline decoration-(--color-border-strong) underline-offset-4 transition-colors hover:text-(--text-medium-emphasis)"
+          >
+            Return to all articles
+          </Link>
+        </div>
+
+        {substantial && slot && (
+          <div className="mx-auto max-w-4xl">
+            <AdSenseUnit slot={slot} className="mt-10" />
+          </div>
+        )}
       </div>
     </article>
   );

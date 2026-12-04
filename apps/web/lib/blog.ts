@@ -1,6 +1,13 @@
+import { cache } from "react";
+
 import { createBlogClient } from "@/lib/Supabase/server";
 
-type BlogQueryStage = "listing" | "detail" | "sitemap" | "homepage";
+type BlogQueryStage =
+  | "listing"
+  | "detail"
+  | "index"
+  | "sitemap"
+  | "homepage";
 
 export interface BlogDataErrorDetails {
   message: string;
@@ -20,17 +27,20 @@ export class BlogDataError extends Error {
   }
 }
 
-export interface BlogPost {
+export interface BlogPostSummary {
   id: string;
   title: string;
   slug: string;
   excerpt: string;
-  content: string;
   cover_image: string | null;
   category: string | null;
   published: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface BlogPost extends BlogPostSummary {
+  content: string;
 }
 
 function getSafeSupabaseUrl() {
@@ -147,7 +157,38 @@ export async function getPublishedPosts(
   return posts;
 }
 
-export async function getPublishedPostBySlug(slug: string) {
+export async function getPublishedPostIndex() {
+  const supabase = await createBlogClient().catch((error: unknown) =>
+    failBlogQuery("index", error, "client"),
+  );
+  let result;
+
+  try {
+    result = await supabase
+      .from("posts")
+      .select(
+        "id, title, slug, excerpt, cover_image, category, published, created_at, updated_at",
+      )
+      .eq("published", true)
+      .order("created_at", { ascending: false });
+  } catch (error) {
+    failBlogQuery("index", error);
+  }
+
+  if (result.error) {
+    failBlogQuery("index", result.error);
+  }
+
+  const posts = (result.data ?? []) as BlogPostSummary[];
+  logBlogSuccess("index", {
+    published: true,
+    count: posts.length,
+  });
+
+  return posts;
+}
+
+export const getPublishedPostBySlug = cache(async (slug: string) => {
   const supabase = await createBlogClient().catch((error: unknown) =>
     failBlogQuery("detail", error, "client", slug),
   );
@@ -186,4 +227,4 @@ export async function getPublishedPostBySlug(slug: string) {
   });
 
   return result.data as BlogPost;
-}
+});

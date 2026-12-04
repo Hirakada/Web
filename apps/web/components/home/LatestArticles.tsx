@@ -11,16 +11,23 @@ export default function LatestArticles({ posts }: { posts: BlogPost[] }) {
   return (
     <section className="px-(--global-padding-x) py-(--section-padding-y)">
       <div className="mx-auto w-full max-w-7xl">
-        <div className="flex items-end justify-between gap-6">
-          <h2>Latest Articles</h2>
+        <div className="flex flex-wrap items-end justify-between gap-5 border-t border-(--color-border) pt-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--text-muted)">
+              Hirakada / Journal
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold text-(--text-heading) md:text-3xl">
+              Latest articles
+            </h2>
+          </div>
           <Link
             href="/blog"
-            className="shrink-0 text-sm font-semibold text-(--text-high-emphasis) underline underline-offset-4"
+            className="min-h-11 shrink-0 border-b border-(--color-border-strong) py-3 text-sm font-semibold text-(--text-high-emphasis) transition-colors hover:text-(--text-medium-emphasis)"
           >
-            View All Articles
+            View all articles
           </Link>
         </div>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (
             <BlogCard key={post.id} post={post} />
           ))}

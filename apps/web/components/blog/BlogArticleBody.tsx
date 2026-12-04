@@ -1,0 +1,196 @@
+import {
+  Children,
+  isValidElement,
+  type ReactNode,
+} from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import rehypeSanitize from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
+
+import BlogTableOfContents from "@/components/blog/BlogTableOfContents";
+import {
+  extractBlogHeadings,
+  type BlogHeading,
+} from "@/lib/blog-content";
+
+function getTextContent(children: ReactNode): string {
+  return Children.toArray(children)
+    .map((child) => {
+      if (typeof child === "string" || typeof child === "number") {
+        return String(child);
+      }
+
+      if (isValidElement<{ children?: ReactNode }>(child)) {
+        return getTextContent(child.props.children);
+      }
+
+      return "";
+    })
+    .join("");
+}
+
+function createMarkdownComponents(
+  headings: BlogHeading[],
+  title: string,
+): Components {
+  const headingsByLine = new Map(
+    headings.map((heading) => [heading.line, heading]),
+  );
+  let removedPageTitle = false;
+
+  return {
+    h1: ({ children }) => {
+      if (!removedPageTitle && getTextContent(children).trim() === title.trim()) {
+        removedPageTitle = true;
+        return null;
+      }
+
+      return (
+        <h2 className="mt-10 text-2xl font-semibold leading-tight text-(--text-heading) md:text-3xl">
+          {children}
+        </h2>
+      );
+    },
+    h2: ({ node, children, ...props }) => {
+      const id = node?.position?.start.line
+        ? headingsByLine.get(node.position.start.line)?.id
+        : undefined;
+
+      return (
+        <h2
+          {...props}
+          id={id}
+          className="mt-12 scroll-mt-32 text-2xl font-semibold leading-tight text-(--text-heading) md:text-3xl"
+        >
+          {children}
+        </h2>
+      );
+    },
+    h3: ({ node, children, ...props }) => {
+      const id = node?.position?.start.line
+        ? headingsByLine.get(node.position.start.line)?.id
+        : undefined;
+
+      return (
+        <h3
+          {...props}
+          id={id}
+          className="mt-8 scroll-mt-32 text-xl font-semibold leading-tight text-(--text-heading)"
+        >
+          {children}
+        </h3>
+      );
+    },
+    p: ({ children, ...props }) => (
+      <p
+        {...props}
+        className="my-6 text-base leading-8 text-(--text-medium-emphasis) md:text-lg md:leading-8"
+      >
+        {children}
+      </p>
+    ),
+    a: ({ children, ...props }) => (
+      <a
+        {...props}
+        className="text-(--text-high-emphasis) underline decoration-(--color-border-strong) underline-offset-4 transition-colors hover:decoration-(--text-high-emphasis)"
+      >
+        {children}
+      </a>
+    ),
+    blockquote: ({ children, ...props }) => (
+      <blockquote
+        {...props}
+        className="my-8 border-l-2 border-(--color-border-strong) pl-5 text-lg italic text-(--text-medium-emphasis)"
+      >
+        {children}
+      </blockquote>
+    ),
+    ul: ({ children, ...props }) => (
+      <ul
+        {...props}
+        className="my-6 list-disc space-y-2 pl-6 text-base leading-8 text-(--text-medium-emphasis) md:text-lg"
+      >
+        {children}
+      </ul>
+    ),
+    ol: ({ children, ...props }) => (
+      <ol
+        {...props}
+        className="my-6 list-decimal space-y-2 pl-6 text-base leading-8 text-(--text-medium-emphasis) md:text-lg"
+      >
+        {children}
+      </ol>
+    ),
+    img: ({ alt, ...props }) => (
+      <img
+        {...props}
+        alt={alt ?? ""}
+        className="my-10 h-auto max-w-full"
+        loading="lazy"
+      />
+    ),
+    pre: ({ children, ...props }) => (
+      <pre
+        {...props}
+        className="my-8 max-w-full overflow-x-auto border border-(--color-border) bg-(--color-surface) p-5 text-sm leading-7"
+      >
+        {children}
+      </pre>
+    ),
+    table: ({ children, ...props }) => (
+      <div className="my-8 max-w-full overflow-x-auto">
+        <table
+          {...props}
+          className="w-full border-collapse text-left text-sm text-(--text-medium-emphasis)"
+        >
+          {children}
+        </table>
+      </div>
+    ),
+    th: ({ children, ...props }) => (
+      <th
+        {...props}
+        className="border-b border-(--color-border-strong) px-4 py-3 font-semibold text-(--text-high-emphasis)"
+      >
+        {children}
+      </th>
+    ),
+    td: ({ children, ...props }) => (
+      <td
+        {...props}
+        className="border-b border-(--color-border) px-4 py-3"
+      >
+        {children}
+      </td>
+    ),
+    hr: () => <hr className="my-10 border-(--color-border)" />,
+  };
+}
+
+export default function BlogArticleBody({
+  content,
+  title,
+}: {
+  content: string;
+  title: string;
+}) {
+  const headings = extractBlogHeadings(content);
+  const components = createMarkdownComponents(headings, title);
+
+  return (
+    <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-16">
+      <div className="min-w-0 max-w-[72ch]">
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          rehypePlugins={[rehypeSanitize]}
+          components={components}
+        >
+          {content}
+        </ReactMarkdown>
+      </div>
+      <div className="order-first md:order-last">
+        <BlogTableOfContents headings={headings} />
+      </div>
+    </div>
+  );
+}

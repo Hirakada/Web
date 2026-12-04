@@ -1,52 +1,67 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import type { BlogPost } from "@/lib/blog";
+import type { BlogPost, BlogPostSummary } from "@/lib/blog";
+import { formatBlogDate, getReadingMinutes } from "@/lib/blog-content";
 
-export default function BlogCard({ post }: { post: BlogPost }) {
-  const date = new Intl.DateTimeFormat("en", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(new Date(post.created_at));
+export default function BlogCard({
+  post,
+}: {
+  post: BlogPost | BlogPostSummary;
+}) {
+  const readingMinutes =
+    "content" in post ? getReadingMinutes(post.content) : null;
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface)">
+    <article className="group border-t border-(--color-border) pt-5">
       <Link href={`/blog/${post.slug}`} className="block">
-        {post.cover_image ? (
-          <div className="relative aspect-[16/9] overflow-hidden">
+        <div className="relative mb-5 aspect-[16/10] overflow-hidden bg-(--color-surface)">
+          {post.cover_image ? (
             <Image
               src={post.cover_image}
               alt=""
               fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.025]"
             />
-          </div>
-        ) : (
-          <div className="aspect-[16/9] bg-(--color-primary-subtle)" />
-        )}
-        <div className="p-6">
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex h-full items-center justify-center border border-(--color-border-subtle)"
+            >
+              <span className="font-[var(--font-heading)] text-5xl font-semibold tracking-[-0.08em] text-(--text-muted)">
+                H.
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-(--text-muted)">
           {post.category && (
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-medium-emphasis)">
+            <span className="font-semibold uppercase tracking-[0.14em] text-(--text-high-emphasis)">
               {post.category}
-            </p>
+            </span>
           )}
-          <h2 className="mt-3 text-xl font-semibold text-(--text-heading)">
-            {post.title}
-          </h2>
-          {post.excerpt && (
-            <p className="mt-3 line-clamp-3 text-sm text-(--text-medium-emphasis)">
-              {post.excerpt}
-            </p>
-          )}
-          <time
-            dateTime={post.created_at}
-            className="mt-5 block text-xs text-(--text-muted)"
-          >
-            {date}
+          {post.category && <span aria-hidden="true">/</span>}
+          <time dateTime={post.created_at}>
+            {formatBlogDate(post.created_at)}
           </time>
         </div>
+
+        <h2 className="mt-3 text-xl font-semibold leading-snug text-(--text-heading) transition-colors group-hover:text-(--text-medium-emphasis)">
+          {post.title}
+        </h2>
+        {post.excerpt && (
+          <p className="mt-3 line-clamp-3 text-sm leading-6 text-(--text-medium-emphasis)">
+            {post.excerpt}
+          </p>
+        )}
+
+        {readingMinutes !== null && (
+          <p className="mt-4 text-xs text-(--text-muted)">
+            {readingMinutes} min read
+          </p>
+        )}
       </Link>
     </article>
   );

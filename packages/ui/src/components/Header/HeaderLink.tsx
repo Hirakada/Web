@@ -1,6 +1,7 @@
 "use client";
 
 import type { MouseEventHandler } from "react";
+import { useEffect, useState } from "react";
 
 import Link from "next/link";
 
@@ -21,11 +22,15 @@ export default function HeaderLink({
   internalUrls = [],
   onClick,
 }: HeaderLinkProps) {
+  const [currentOrigin, setCurrentOrigin] = useState<string | null>(null);
 
   const isHttpUrl =
     item.href.startsWith("http://") ||
     item.href.startsWith("https://");
 
+  useEffect(() => {
+    setCurrentOrigin(window.location.origin);
+  }, []);
 
   const isInternalDomain =
     isHttpUrl &&
@@ -38,15 +43,17 @@ export default function HeaderLink({
     (isHttpUrl && !isInternalDomain) ||
     item.href.startsWith("mailto:");
 
-
+  const destination = isHttpUrl ? new URL(item.href) : null;
+  const targetPath = destination?.pathname ?? item.href;
+  const matchesPath =
+    targetPath === "/"
+      ? pathname === "/"
+      : pathname === targetPath ||
+        pathname.startsWith(`${targetPath}/`);
   const isActive =
-    !isHttpUrl &&
-    (
-      item.href === "/"
-        ? pathname === "/"
-        : pathname === item.href ||
-          pathname.startsWith(`${item.href}/`)
-    );
+    !isExternal &&
+    (!isHttpUrl || destination?.origin === currentOrigin) &&
+    matchesPath;
 
 
   const className = cn(
@@ -92,6 +99,7 @@ export default function HeaderLink({
         <Button asChild className={className}>
           <a
             href={item.href}
+            aria-current={isActive ? "page" : undefined}
             target={item.target ?? (item.href.startsWith("mailto:") ? "_self" : "_blank")}
             rel={item.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
             {...(onClick ? { onClick } : {})}
@@ -105,6 +113,7 @@ export default function HeaderLink({
     return (
       <a
         href={item.href}
+        aria-current={isActive ? "page" : undefined}
         target={item.target ?? (item.href.startsWith("mailto:") ? "_self" : "_blank")}
         rel={item.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
         className={className}
@@ -119,6 +128,7 @@ export default function HeaderLink({
     return (
       <a
         href={item.href}
+        aria-current={isActive ? "page" : undefined}
         className={className}
         {...(onClick ? { onClick } : {})}
       >
@@ -130,6 +140,7 @@ export default function HeaderLink({
   return (
     <Link
       href={item.href}
+      aria-current={isActive ? "page" : undefined}
       className={className}
       {...(onClick ? { onClick } : {})}
     >

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import BlogCard from "@/components/blog/BlogCard";
+import BlogArticleGrid from "@/components/blog/BlogArticleGrid";
+import BlogFeaturedArticle from "@/components/blog/BlogFeaturedArticle";
 import { getPublishedPosts } from "@/lib/blog";
 
 export const revalidate = 60;
@@ -8,7 +9,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Articles about UI/UX design, frontend development, brand identity, and digital strategy.",
+    "Editorial notes on UI/UX design, frontend development, and building meaningful digital products.",
   alternates: {
     canonical: "https://hirakada.com/blog",
   },
@@ -28,9 +29,14 @@ export default async function BlogPage() {
   } catch {
     return (
       <section className="px-(--global-padding-x) py-(--section-padding-y)">
-        <div className="mx-auto w-full max-w-7xl">
-          <h1>Blog</h1>
-          <p className="mt-4 text-(--text-medium-emphasis)">
+        <div className="mx-auto w-full max-w-6xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
+            Hirakada / Journal
+          </p>
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">
+            Blog
+          </h1>
+          <p className="mt-6 max-w-2xl text-base leading-7 text-(--text-medium-emphasis)">
             Articles are temporarily unavailable. Please try again later.
           </p>
         </div>
@@ -38,20 +44,58 @@ export default async function BlogPage() {
     );
   }
 
+  const featuredPost = posts[0];
+
   return (
     <section className="px-(--global-padding-x) py-(--section-padding-y)">
-      <div className="mx-auto w-full max-w-7xl">
-        <h1>Blog</h1>
-        {posts.length === 0 ? (
-          <p className="mt-6 text-(--text-medium-emphasis)">
+      <div className="mx-auto w-full max-w-6xl">
+        <header className="relative top-auto z-auto flex-col items-start justify-start border-b border-(--color-border) bg-transparent pb-9 pt-0 backdrop-blur-none md:pb-12">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
+            Hirakada / Journal
+          </p>
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">
+            Blog
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-(--text-medium-emphasis) md:text-lg md:leading-8">
+            Ideas on interface design, frontend craft, and building meaningful
+            digital products.
+          </p>
+        </header>
+
+        {!featuredPost ? (
+          <p className="mt-8 border-t border-(--color-border) py-8 text-sm text-(--text-medium-emphasis)">
             There are no published articles yet.
           </p>
         ) : (
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post) => (
-              <BlogCard key={post.id} post={post} />
-            ))}
-          </div>
+          <>
+            <div className="mt-8">
+              <BlogFeaturedArticle post={featuredPost} />
+            </div>
+
+            <section
+              aria-labelledby="latest-articles-heading"
+              className="mt-14 border-t border-(--color-border) pt-8 md:mt-20"
+            >
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--text-muted)">
+                    The archive
+                  </p>
+                  <h2
+                    id="latest-articles-heading"
+                    className="mt-2 text-2xl font-semibold text-(--text-heading) md:text-3xl"
+                  >
+                    More articles
+                  </h2>
+                </div>
+                <p className="text-sm text-(--text-muted)">
+                  {posts.length - 1}{" "}
+                  {posts.length === 2 ? "article" : "articles"}
+                </p>
+              </div>
+              <BlogArticleGrid posts={posts.slice(1)} />
+            </section>
+          </>
         )}
       </div>
     </section>
