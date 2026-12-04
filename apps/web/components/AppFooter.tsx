@@ -7,7 +7,11 @@ export default function AppFooter() {
       brand="Hirakada"
       href="/"
       startYear={2026}
-      navigation={navigation}
+      navigation={[
+        ...navigation,
+        { label: "Privacy Policy", href: "/privacy-policy" },
+        { label: "Terms of Service", href: "/terms" },
+      ]}
       socials={socialLinks}
     />
   );

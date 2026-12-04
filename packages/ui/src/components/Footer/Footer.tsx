@@ -47,7 +47,23 @@ export default function Footer({
           ease: [0.22, 1, 0.36, 1],
         }}
       >
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-8 ">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-8 px-(--global-padding-x) py-10">
+        {navigation.length > 0 && (
+          <nav aria-label="Footer navigation">
+            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+              {navigation.map((item) => (
+                <li key={`${item.label}-${item.href}`}>
+                  <Link
+                    href={item.href}
+                    className="text-sm text-neutral-500 transition-colors hover:text-neutral-900 dark:hover:text-neutral-100"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         {socials.length > 0 && (
           <motion.div

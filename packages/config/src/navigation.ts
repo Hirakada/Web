@@ -3,14 +3,22 @@ import { DOMAIN } from "./domain";
 export const navigation = [
   {
     label: "Home",
-    href: DOMAIN.web,
+    href: "/",
   },
   {
     label: "Projects",
-    href: DOMAIN.portfolio,
+    href: "/projects",
   },
   {
     label: "Journey",
-    href: `${DOMAIN.web}/journey`,
+    href: "/journey",
+  },
+  {
+    label: "Blog",
+    href: "/blog",
+  },
+  {
+    label: "Contact",
+    href: "/contact",
   },
 ] as const;

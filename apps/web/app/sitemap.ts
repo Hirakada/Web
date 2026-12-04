@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import fs from "node:fs";
 import path from "node:path";
+import { getPublishedPosts } from "@/lib/blog";
 
 const BASE_URL = "https://hirakada.com";
 
@@ -99,7 +100,7 @@ function findRoutes(
   return routes;
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const appDirectory = path.join(
     process.cwd(),
     "app",
@@ -109,7 +110,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const uniqueRoutes = [...new Set(routes)];
 
-  return uniqueRoutes.map((route) => ({
+  const staticEntries: MetadataRoute.Sitemap = uniqueRoutes.map((route) => ({
     url:
       route === "/"
         ? BASE_URL
@@ -124,4 +125,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ? 1
         : 0.8,
   }));
+
+  let articleEntries: MetadataRoute.Sitemap = [];
+
+  try {
+    const posts = await getPublishedPosts();
+    articleEntries = posts.map((post) => ({
+      url: `${BASE_URL}/blog/${post.slug}`,
+      lastModified: new Date(post.updated_at),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
+  } catch (error) {
+    console.error("Unable to include blog articles in sitemap:", error);
+  }
+
+  return [
+    ...staticEntries,
+    ...articleEntries.filter(
+      (article, index, entries) =>
+        entries.findIndex((entry) => entry.url === article.url) === index,
+    ),
+  ];
 }

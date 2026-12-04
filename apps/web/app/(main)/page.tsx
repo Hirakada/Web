@@ -13,6 +13,8 @@ import {
 } from "@/components/home";
 import { principles } from "./journey/data/principles";
 import { Principles } from "@/components/home/Principles";
+import LatestArticles from "@/components/home/LatestArticles";
+import { getPublishedPosts } from "@/lib/blog";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -21,9 +23,14 @@ export default async function HomePage() {
   const [
     attributes,
     projects,
+    latestArticles,
   ] = await Promise.all([
     getCachedAttributes(supabase),
     getCachedProjectCards(supabase),
+    getPublishedPosts(3).catch((error) => {
+      console.error("Unable to load latest blog articles:", error);
+      return [];
+    }),
   ]);
 
 
@@ -44,6 +51,8 @@ export default async function HomePage() {
       <Principles
         principles={principles}
       />
+
+      <LatestArticles posts={latestArticles} />
     </>
   );
 }

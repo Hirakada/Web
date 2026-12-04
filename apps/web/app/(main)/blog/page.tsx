@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+
+import BlogCard from "@/components/blog/BlogCard";
+import { getPublishedPosts } from "@/lib/blog";
+
+export const metadata: Metadata = {
+  title: "Blog",
+  description:
+    "Articles about UI/UX design, frontend development, brand identity, and digital strategy.",
+  alternates: {
+    canonical: "https://hirakada.com/blog",
+  },
+  openGraph: {
+    title: "Blog | Hirakada",
+    description:
+      "Articles about UI/UX design, frontend development, brand identity, and digital strategy.",
+    url: "https://hirakada.com/blog",
+  },
+};
+
+export default async function BlogPage() {
+  let posts;
+
+  try {
+    posts = await getPublishedPosts();
+  } catch (error) {
+    console.error("Blog listing failed:", error);
+    return (
+      <section className="px-(--global-padding-x) py-(--section-padding-y)">
+        <div className="mx-auto w-full max-w-7xl">
+          <h1>Blog</h1>
+          <p className="mt-4 text-(--text-medium-emphasis)">
+            Articles are temporarily unavailable. Please try again later.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="px-(--global-padding-x) py-(--section-padding-y)">
+      <div className="mx-auto w-full max-w-7xl">
+        <h1>Blog</h1>
+        {posts.length === 0 ? (
+          <p className="mt-6 text-(--text-medium-emphasis)">
+            There are no published articles yet.
+          </p>
+        ) : (
+          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {posts.map((post) => (
+              <BlogCard key={post.id} post={post} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
