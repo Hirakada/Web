@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import BlogCard from "@/components/blog/BlogCard";
 import type { BlogPost } from "@/lib/blog";
@@ -14,25 +14,56 @@ export default function BlogArticleGrid({
 }) {
   const categories = useMemo(
     () =>
-      [...new Set(posts.map((post) => post.category).filter(
-        (category): category is string => Boolean(category),
-      ))].sort((a, b) => a.localeCompare(b)),
+      Array.from(
+        posts.reduce((categoryLabels, post) => {
+          const category = post.category?.trim();
+          if (category) {
+            const normalizedCategory = category.toLocaleLowerCase();
+            if (!categoryLabels.has(normalizedCategory)) {
+              categoryLabels.set(normalizedCategory, category);
+            }
+          }
+          return categoryLabels;
+        }, new Map<string, string>()),
+        ([, category]) => category,
+      ).sort((a, b) => a.localeCompare(b)),
     [posts],
   );
   const [activeCategory, setActiveCategory] = useState("All articles");
+  const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const filteredPosts = useMemo(
-    () =>
-      activeCategory === "All articles"
-        ? posts
-        : posts.filter((post) => post.category === activeCategory),
-    [activeCategory, posts],
-  );
+    () => {
+      const query = search.trim().toLocaleLowerCase();
 
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [activeCategory]);
+      return posts.filter((post) => {
+        const matchesCategory =
+          activeCategory === "All articles" ||
+          post.category?.trim().toLocaleLowerCase() ===
+            activeCategory.toLocaleLowerCase();
+        if (!matchesCategory) {
+          return false;
+        }
+
+        if (!query) {
+          return true;
+        }
+
+        return [
+          post.title,
+          post.excerpt,
+          post.category,
+          post.content,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLocaleLowerCase()
+          .includes(query);
+      });
+    },
+    [activeCategory, posts, search],
+  );
 
   if (posts.length === 0) {
     return (
@@ -44,6 +75,26 @@ export default function BlogArticleGrid({
 
   return (
     <div>
+      <div className="mb-6 max-w-xl">
+        <label
+          htmlFor="journal-search"
+          className="text-sm font-medium text-(--text-high-emphasis)"
+        >
+          Search articles
+        </label>
+        <input
+          id="journal-search"
+          type="search"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setVisibleCount(PAGE_SIZE);
+          }}
+          placeholder="Search by title, excerpt, or category"
+          className="mt-2 min-h-11 w-full border border-(--color-border) bg-transparent px-3 text-sm text-(--text-high-emphasis) outline-none transition-colors placeholder:text-(--text-muted) focus-visible:border-(--color-border-strong)"
+        />
+      </div>
+
       {categories.length > 0 && (
         <nav
           aria-label="Filter articles by category"
@@ -57,7 +108,10 @@ export default function BlogArticleGrid({
                 key={category}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setActiveCategory(category)}
+                onClick={() => {
+                  setActiveCategory(category);
+                  setVisibleCount(PAGE_SIZE);
+                }}
                 className={`min-h-10 shrink-0 border px-3 text-xs font-medium transition-colors ${
                   active
                     ? "border-(--color-border-strong) bg-(--color-primary-subtle) text-(--text-high-emphasis)"
@@ -73,7 +127,7 @@ export default function BlogArticleGrid({
 
       {filteredPosts.length === 0 ? (
         <p className="border-t border-(--color-border) py-8 text-sm text-(--text-medium-emphasis)">
-          There are no published articles in this category yet.
+          No articles match your search and category filter.
         </p>
       ) : (
         <>
