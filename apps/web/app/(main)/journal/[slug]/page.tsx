@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import AdSenseUnit from "@/components/blog/AdSenseUnit";
+import BlogArticleActions from "@/components/blog/BlogArticleActions";
 import BlogAuthorProfile from "@/components/blog/BlogAuthorProfile";
 import BlogArticleBody from "@/components/blog/BlogArticleBody";
 import BlogCard from "@/components/blog/BlogCard";
@@ -103,6 +104,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const slot = process.env.NEXT_PUBLIC_ADSENSE_SLOT?.trim();
   const substantial = post.content.trim().length >= 1500;
   const readingMinutes = getReadingMinutes(post.content);
+  const articleUrl = `https://hirakada.com/journal/${post.slug}`;
   const publishedDate = formatBlogDate(post.created_at);
   const updatedDate = formatBlogDate(post.updated_at);
   const authorName = post.author?.name.trim() || post.author_name?.trim();
@@ -241,7 +243,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
         {post.content.trim() && (
           <div className="mx-auto mt-10 max-w-6xl md:mt-14">
-            <BlogArticleBody content={post.content} title={post.title} />
+            <BlogArticleActions articleUrl={articleUrl} title={post.title}>
+              <BlogArticleBody content={post.content} title={post.title} />
+            </BlogArticleActions>
           </div>
         )}
 
