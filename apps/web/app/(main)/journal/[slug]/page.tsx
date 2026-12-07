@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import AdSenseUnit from "@/components/blog/AdSenseUnit";
+import BlogAuthorProfile from "@/components/blog/BlogAuthorProfile";
 import BlogArticleBody from "@/components/blog/BlogArticleBody";
 import BlogCard from "@/components/blog/BlogCard";
 import {
@@ -30,7 +31,8 @@ export async function generateMetadata({
       return {};
     }
 
-    const authorName = post.author_name?.trim() || "Hirakada";
+    const authorName =
+      post.author?.name.trim() || post.author_name?.trim();
     const canonical = `https://hirakada.com/journal/${post.slug}`;
     const image = post.cover_image ?? "/brand/web-app-manifest-512x512.png";
 
@@ -45,7 +47,7 @@ export async function generateMetadata({
         type: "article",
         publishedTime: post.created_at,
         modifiedTime: post.updated_at,
-        authors: [authorName],
+        ...(authorName ? { authors: [authorName] } : {}),
         images: [{ url: image, alt: post.title }],
       },
       twitter: {
@@ -103,7 +105,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const readingMinutes = getReadingMinutes(post.content);
   const publishedDate = formatBlogDate(post.created_at);
   const updatedDate = formatBlogDate(post.updated_at);
-  const authorName = post.author_name?.trim() || "Hirakada";
+  const authorName = post.author?.name.trim() || post.author_name?.trim();
+  const authorUrl = post.author
+    ? `https://hirakada.com/blog/author/${encodeURIComponent(post.author.slug)}`
+    : undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -114,11 +119,24 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     image: post.cover_image
       ? [post.cover_image]
       : ["https://hirakada.com/brand/web-app-manifest-512x512.png"],
-    author: {
-      "@type": "Person",
-      name: authorName,
-      url: "https://hirakada.com",
-    },
+    ...(post.author
+      ? {
+          author: {
+            "@type": "Person",
+            name: post.author.name,
+            url: authorUrl,
+            ...(post.author.avatar_url ? { image: post.author.avatar_url } : {}),
+            sameAs: Array.from(
+              new Set([
+                ...Object.values(post.author.social_links),
+                post.author.website,
+              ].filter((url): url is string => Boolean(url))),
+            ),
+          },
+        }
+      : authorName
+        ? { author: { "@type": "Person", name: authorName } }
+        : {}),
     publisher: {
       "@type": "Organization",
       name: "Hirakada",
@@ -131,7 +149,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     <article className="px-(--global-padding-x) pb-(--section-padding-y)">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <div className="mx-auto w-full max-w-6xl">
         <nav
@@ -182,20 +202,22 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </p>
           )}
           <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-(--text-muted)">
-            <span>By {authorName}</span>
-            <span aria-hidden="true">/</span>
-            <time dateTime={post.created_at}>{publishedDate}</time>
+            <BlogAuthorProfile
+              author={post.author ?? null}
+              variant="byline"
+              fallbackName={authorName ?? null}
+              publishedAt={post.created_at}
+              readingMinutes={readingMinutes}
+            />
             {updatedDate !== publishedDate && (
-              <>
+              <span className="inline-flex items-center gap-3">
                 <span aria-hidden="true">/</span>
                 <span>
                   Updated{" "}
                   <time dateTime={post.updated_at}>{updatedDate}</time>
                 </span>
-              </>
+              </span>
             )}
-            <span aria-hidden="true">/</span>
-            <span>{readingMinutes} min read</span>
           </div>
           {post.cover_image && (
             <div className="relative mt-9 aspect-[16/9] overflow-hidden bg-(--color-surface)">
@@ -221,6 +243,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <div className="mx-auto mt-10 max-w-6xl md:mt-14">
             <BlogArticleBody content={post.content} title={post.title} />
           </div>
+        )}
+
+        {post.author && (
+          <footer className="mx-auto mt-14 max-w-4xl border-y border-(--color-border) py-7 md:mt-16 md:py-9">
+            <BlogAuthorProfile author={post.author} variant="full" />
+          </footer>
         )}
 
         {(previousPost || nextPost) && (

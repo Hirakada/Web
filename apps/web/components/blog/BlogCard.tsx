@@ -46,6 +46,12 @@ export default function BlogCard({
           <time dateTime={post.created_at}>
             {formatBlogDate(post.created_at)}
           </time>
+          {post.author?.name && (
+            <>
+              <span aria-hidden="true">/</span>
+              <span>{post.author.name}</span>
+            </>
+          )}
         </div>
 
         <h2 className="mt-3 text-xl font-semibold leading-snug text-(--text-heading) transition-colors group-hover:text-(--text-medium-emphasis)">

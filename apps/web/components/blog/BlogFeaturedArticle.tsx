@@ -53,6 +53,12 @@ export default function BlogFeaturedArticle({
           </time>
           <span aria-hidden="true">/</span>
           <span>{getReadingMinutes(post.content)} min read</span>
+          {post.author?.name && (
+            <>
+              <span aria-hidden="true">/</span>
+              <span>{post.author.name}</span>
+            </>
+          )}
         </div>
 
         <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-(--text-heading) md:text-4xl">

@@ -7,7 +7,9 @@ type BlogQueryStage =
   | "detail"
   | "index"
   | "sitemap"
-  | "homepage";
+  | "homepage"
+  | "author"
+  | "authorArticles";
 
 export interface BlogDataErrorDetails {
   message: string;
@@ -15,6 +17,36 @@ export interface BlogDataErrorDetails {
   hint: string | null;
   code: string | null;
   stage: "client" | "query";
+}
+
+export const AUTHOR_SOCIAL_PLATFORMS = [
+  "instagram",
+  "linkedin",
+  "github",
+  "behance",
+  "dribbble",
+  "x",
+  "twitter",
+  "youtube",
+  "portfolio",
+  "project_portfolio",
+] as const;
+
+export type AuthorSocialPlatform =
+  (typeof AUTHOR_SOCIAL_PLATFORMS)[number];
+
+export type AuthorSocialLinks = Partial<
+  Record<AuthorSocialPlatform, string>
+>;
+
+export interface BlogAuthor {
+  id: string;
+  name: string;
+  slug: string;
+  bio: string | null;
+  avatar_url: string | null;
+  website: string | null;
+  social_links: AuthorSocialLinks;
 }
 
 export class BlogDataError extends Error {
@@ -37,11 +69,81 @@ export interface BlogPostSummary {
   published: boolean;
   created_at: string;
   updated_at: string;
+  author?: BlogAuthor | null;
 }
 
 export interface BlogPost extends BlogPostSummary {
   content: string;
   author_name?: string | null;
+}
+
+const AUTHOR_FIELDS =
+  "id, name, slug, bio, avatar_url, website, social_links";
+
+function getRecord(value: unknown): Record<string, unknown> | null {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function getOptionalString(value: unknown): string | null {
+  return typeof value === "string" && value.trim()
+    ? value.trim()
+    : null;
+}
+
+export function getSafeExternalUrl(value: unknown): string | null {
+  if (typeof value !== "string" || !value.trim()) {
+    return null;
+  }
+
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseSocialLinks(value: unknown): AuthorSocialLinks {
+  const record = getRecord(value);
+  if (!record) {
+    return {};
+  }
+
+  const links: AuthorSocialLinks = {};
+  for (const platform of AUTHOR_SOCIAL_PLATFORMS) {
+    const url = getSafeExternalUrl(record[platform]);
+    if (url) {
+      links[platform] = url;
+    }
+  }
+
+  return links;
+}
+
+function parseBlogAuthor(value: unknown): BlogAuthor | null {
+  const relation = Array.isArray(value) ? value[0] : value;
+  const record = getRecord(relation);
+  const id = getOptionalString(record?.id);
+  const name = getOptionalString(record?.name);
+  const slug = getOptionalString(record?.slug);
+
+  if (!id || !name || !slug) {
+    return null;
+  }
+
+  return {
+    id,
+    name,
+    slug,
+    bio: getOptionalString(record?.bio),
+    avatar_url: getSafeExternalUrl(record?.avatar_url),
+    website: getSafeExternalUrl(record?.website),
+    social_links: parseSocialLinks(record?.social_links),
+  };
 }
 
 function getSafeSupabaseUrl() {
@@ -94,7 +196,7 @@ function failBlogQuery(
     status: "FAILED",
     stage,
     schema: "blog",
-    table: "posts",
+    table: stage === "author" ? "authors" : "posts",
     supabaseUrl: getSafeSupabaseUrl(),
     ...(slug ? { slug } : {}),
     code: details.code,
@@ -114,7 +216,7 @@ function logBlogSuccess(
     status: "SUCCESS",
     stage,
     schema: "blog",
-    table: "posts",
+    table: stage === "author" ? "authors" : "posts",
     supabaseUrl: getSafeSupabaseUrl(),
     ...fields,
   });
@@ -132,7 +234,7 @@ export async function getPublishedPosts(
   try {
     let query = supabase
       .from("posts")
-      .select("*")
+      .select(`*, author:authors(${AUTHOR_FIELDS})`)
       .eq("published", true)
       .order("created_at", { ascending: false });
 
@@ -149,7 +251,10 @@ export async function getPublishedPosts(
     failBlogQuery(stage, result.error);
   }
 
-  const posts = (result.data ?? []) as BlogPost[];
+  const posts = ((result.data ?? []) as BlogPost[]).map((post) => ({
+    ...post,
+    author: parseBlogAuthor(post.author),
+  }));
   logBlogSuccess(stage, {
     published: true,
     count: posts.length,
@@ -198,7 +303,7 @@ export const getPublishedPostBySlug = cache(async (slug: string) => {
   try {
     result = await supabase
       .from("posts")
-      .select("*")
+      .select(`*, author:authors(${AUTHOR_FIELDS})`)
       .eq("published", true)
       .eq("slug", slug)
       .maybeSingle();
@@ -227,5 +332,83 @@ export const getPublishedPostBySlug = cache(async (slug: string) => {
     found: true,
   });
 
-  return result.data as BlogPost;
+  const post = result.data as BlogPost;
+  return {
+    ...post,
+    author: parseBlogAuthor(post.author),
+  };
 });
+
+export const getPublishedAuthorBySlug = cache(async (slug: string) => {
+  const supabase = await createBlogClient().catch((error: unknown) =>
+    failBlogQuery("author", error, "client", slug),
+  );
+  let result;
+
+  try {
+    result = await supabase
+      .from("authors")
+      .select(AUTHOR_FIELDS)
+      .eq("slug", slug)
+      .maybeSingle();
+  } catch (error) {
+    failBlogQuery("author", error, "query", slug);
+  }
+
+  if (result.error) {
+    failBlogQuery("author", result.error, "query", slug);
+  }
+
+  const author = parseBlogAuthor(result.data);
+  if (!author) {
+    console.warn("[Hirakada Blog] AUTHOR_NOT_FOUND", {
+      status: "NOT_FOUND",
+      stage: "author",
+      schema: "blog",
+      table: "authors",
+      supabaseUrl: getSafeSupabaseUrl(),
+      slug,
+    });
+    return null;
+  }
+
+  logBlogSuccess("author", {
+    slug: author.slug,
+    found: true,
+  });
+
+  return author;
+});
+
+export async function getPublishedPostsByAuthor(authorId: string) {
+  const supabase = await createBlogClient().catch((error: unknown) =>
+    failBlogQuery("authorArticles", error, "client"),
+  );
+  let result;
+
+  try {
+    result = await supabase
+      .from("posts")
+      .select(
+        "id, title, slug, excerpt, cover_image, category, published, created_at, updated_at",
+      )
+      .eq("author_id", authorId)
+      .eq("published", true)
+      .order("created_at", { ascending: false });
+  } catch (error) {
+    failBlogQuery("authorArticles", error);
+  }
+
+  if (result.error) {
+    failBlogQuery("authorArticles", result.error);
+  }
+
+  const posts = (result.data ?? []) as BlogPostSummary[];
+  logBlogSuccess("authorArticles", {
+    authorId,
+    published: true,
+    count: posts.length,
+  });
+
+  return posts;
+}
