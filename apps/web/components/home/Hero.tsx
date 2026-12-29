@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import Typed from "typed.js";
 import { Icon } from "@iconify/react";
 import { socialLinks } from "@hirakada/config";
@@ -12,11 +13,58 @@ import {
   SocialButtonGroup,
 } from "@hirakada/ui";
 
-import LaserFlow from "@/components/effects/LaserFlow";
+const LaserFlow = dynamic(
+  () => import("@/components/effects/LaserFlow"),
+  { ssr: false }
+);
 
 export default function Hero() {
   const roleRef = useRef<HTMLSpanElement>(null);
+  const [shouldLoadLaser, setShouldLoadLaser] = useState(false);
 
+  useEffect(() => {
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const desktopQuery = window.matchMedia("(min-width: 768px)");
+    let idleHandle: number | undefined;
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+
+    const cancelScheduledLoad = () => {
+      if (idleHandle !== undefined && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleHandle);
+        idleHandle = undefined;
+      }
+      if (timeoutHandle !== undefined) {
+        globalThis.clearTimeout(timeoutHandle);
+        timeoutHandle = undefined;
+      }
+    };
+
+    const updateLaserLoad = () => {
+      cancelScheduledLoad();
+
+      if (motionQuery.matches || !desktopQuery.matches) {
+        setShouldLoadLaser(false);
+        return;
+      }
+
+      const loadLaser = () => setShouldLoadLaser(true);
+      if (typeof window.requestIdleCallback === "function") {
+        idleHandle = window.requestIdleCallback(loadLaser, { timeout: 1000 });
+      } else {
+        timeoutHandle = globalThis.setTimeout(loadLaser, 150);
+      }
+    };
+
+    updateLaserLoad();
+    motionQuery.addEventListener("change", updateLaserLoad);
+    desktopQuery.addEventListener("change", updateLaserLoad);
+
+    return () => {
+      cancelScheduledLoad();
+      motionQuery.removeEventListener("change", updateLaserLoad);
+      desktopQuery.removeEventListener("change", updateLaserLoad);
+    };
+  }, []);
 
   useEffect(() => {
     const element = roleRef.current;
@@ -95,6 +143,7 @@ export default function Hero() {
         overflow-hidden
       "
     >
+    {shouldLoadLaser && (
       <LaserFlow
         color="#585858"
         wispDensity={1}
@@ -110,6 +159,7 @@ export default function Hero() {
         horizontalBeamOffset={0}
         verticalBeamOffset={-0.5}
       />
+    )}
     </div>
 
       <div

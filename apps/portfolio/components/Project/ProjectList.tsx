@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 
 import { DOMAIN } from "@hirakada/config";
@@ -32,73 +32,77 @@ export default function ProjectList({
   const [search, setSearch] = useState("");
   const [categoryName, setCategoryName] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const deferredSearch = useDeferredValue(search);
+
+  const indexedProjects = useMemo(() => {
+    return projects.map((project) => {
+      const categories = getProjectCategoryNames(project.categories);
+      const searchableContent = [
+        project.title,
+        project.description,
+        ...categories,
+        ...project.attributes.map((attribute) => attribute.name),
+      ]
+        .join(" ")
+        .toLocaleLowerCase();
+
+      return {
+        project,
+        categories,
+        searchableContent,
+      };
+    });
+  }, [projects]);
 
   const categories = useMemo(() => {
     const categoryLabels = new Map<string, string>();
 
-    projects.forEach((project) => {
-      getProjectCategoryNames(project.categories).forEach(
-        (category) => {
-          const normalizedCategory =
-            category.toLocaleLowerCase();
-          if (!categoryLabels.has(normalizedCategory)) {
-            categoryLabels.set(normalizedCategory, category);
-          }
+    indexedProjects.forEach(({ categories }) => {
+      categories.forEach((category) => {
+        const normalizedCategory = category.toLocaleLowerCase();
+        if (!categoryLabels.has(normalizedCategory)) {
+          categoryLabels.set(normalizedCategory, category);
         }
-      );
+      });
     });
 
     return Array.from(categoryLabels.values()).sort((a, b) =>
       a.localeCompare(b)
     );
-  }, [projects]);
+  }, [indexedProjects]);
 
   const filteredProjects = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
+    const query = deferredSearch.trim().toLocaleLowerCase();
+    const selectedCategory = categoryName.toLocaleLowerCase();
 
-    return projects.filter((project) => {
-      const projectCategories = getProjectCategoryNames(
-        project.categories
-      );
-      const matchesCategory =
-        !categoryName ||
-        projectCategories.some(
-          (category) =>
-            category.toLocaleLowerCase() ===
-            categoryName.toLocaleLowerCase()
-        );
+    return indexedProjects
+      .filter(({ categories, searchableContent }) => {
+        const matchesCategory =
+          !selectedCategory ||
+          categories.some(
+            (category) =>
+              category.toLocaleLowerCase() === selectedCategory
+          );
 
-      if (!matchesCategory) {
-        return false;
-      }
+        if (!matchesCategory) {
+          return false;
+        }
 
-      if (!query) {
-        return true;
-      }
+        if (!query) {
+          return true;
+        }
 
-      const searchableContent = [
-        project.title,
-        project.description,
-        ...projectCategories,
-        ...project.attributes.map(
-          (attribute) => attribute.name
-        ),
-      ]
-        .join(" ")
-        .toLocaleLowerCase();
-
-      return searchableContent.includes(query);
-    });
-  }, [categoryName, projects, search]);
+        return searchableContent.includes(query);
+      });
+  }, [categoryName, deferredSearch, indexedProjects]);
 
   const totalPages = Math.ceil(
     filteredProjects.length / PROJECTS_PER_PAGE
   );
   const pageStart = (currentPage - 1) * PROJECTS_PER_PAGE;
-  const visibleProjects = filteredProjects.slice(
-    pageStart,
-    pageStart + PROJECTS_PER_PAGE
-  );
+  const visibleProjects = filteredProjects
+    .slice(pageStart, pageStart + PROJECTS_PER_PAGE)
+    .map(({ project }) => project);
 
   function updateSearch(value: string) {
     setSearch(value);
@@ -333,9 +337,40 @@ export default function ProjectList({
           aria-label="Project pages"
           className="mt-8 flex flex-wrap justify-center gap-2"
         >
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage((page) => page - 1)}
+            className="
+              min-h-10
+              rounded-lg
+              border
+              border-(--color-border)
+              px-3
+              text-sm
+              font-medium
+              text-(--text-medium-emphasis)
+              transition
+              hover:bg-(--color-surface)
+              disabled:cursor-not-allowed
+              disabled:opacity-40
+              focus-visible:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]
+            "
+          >
+            Previous
+          </button>
           {Array.from(
-            { length: totalPages },
-            (_, index) => index + 1
+            {
+              length: Math.min(7, totalPages),
+            },
+            (_, index) =>
+              Math.max(
+                1,
+                Math.min(currentPage - 3, totalPages - 6)
+              ) + index
           ).map((page) => (
             <button
               key={page}
@@ -366,6 +401,31 @@ export default function ProjectList({
               {page}
             </button>
           ))}
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage((page) => page + 1)}
+            className="
+              min-h-10
+              rounded-lg
+              border
+              border-(--color-border)
+              px-3
+              text-sm
+              font-medium
+              text-(--text-medium-emphasis)
+              transition
+              hover:bg-(--color-surface)
+              disabled:cursor-not-allowed
+              disabled:opacity-40
+              focus-visible:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]
+            "
+          >
+            Next
+          </button>
         </nav>
       )}
     </div>
