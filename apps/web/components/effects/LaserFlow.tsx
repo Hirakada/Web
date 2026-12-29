@@ -101,7 +101,7 @@ uniform float uFade;
 #define FOG_CONTRAST 1.2
 #define FOG_SPEED_U 0.1
 #define FOG_SPEED_V -0.1
-#define FOG_OCTAVES 5
+#define FOG_OCTAVES 4
 #define FOG_BOTTOM_BIAS 0.8
 #define FOG_TILT_TO_MOUSE 0.05
 #define FOG_TILT_DEADZONE 0.01
@@ -362,7 +362,7 @@ const LaserFlow: React.FC<Props> = ({
     });
     rendererRef.current = renderer;
 
-    baseDprRef.current = Math.min(dpr ?? (window.devicePixelRatio || 1), reduceMotionRef.current ? 1.25 : 2);
+    baseDprRef.current = Math.min(dpr ?? (window.devicePixelRatio || 1), reduceMotionRef.current ? 1 : 1.25);
     currentDprRef.current = baseDprRef.current;
 
     renderer.setPixelRatio(currentDprRef.current);
@@ -454,6 +454,7 @@ const LaserFlow: React.FC<Props> = ({
     };
 
     let resizeRaf = 0;
+    let raf = 0;
     const scheduleResize = () => {
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(setSizeNow);
@@ -466,6 +467,11 @@ const LaserFlow: React.FC<Props> = ({
     const io = new IntersectionObserver(
       entries => {
         inViewRef.current = entries[0]?.isIntersecting ?? true;
+        if (inViewRef.current) {
+          startAnimation();
+        } else {
+          stopAnimation();
+        }
       },
       { root: null, threshold: 0 }
     );
@@ -473,6 +479,11 @@ const LaserFlow: React.FC<Props> = ({
 
     const onVis = () => {
       pausedRef.current = document.hidden;
+      if (pausedRef.current) {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
     };
     document.addEventListener('visibilitychange', onVis, { passive: true });
 
@@ -495,21 +506,23 @@ const LaserFlow: React.FC<Props> = ({
     const onCtxLost = (e: Event) => {
       e.preventDefault();
       pausedRef.current = true;
+      stopAnimation();
     };
     const onCtxRestored = () => {
       pausedRef.current = false;
       scheduleResize();
+      startAnimation();
     };
     canvas.addEventListener('webglcontextlost', onCtxLost, false);
     canvas.addEventListener('webglcontextrestored', onCtxRestored, false);
 
-    let raf = 0;
-
     const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
     const dprFloor = 0.6;
-    const lowerThresh = 50;
-    const upperThresh = 58;
+    const targetFrameInterval = 1000 / 30;
+    const lowerThresh = 24;
+    const upperThresh = 29;
     let lastDprChange = 0;
+    let lastFrameTime = 0;
     const dprChangeCooldown = 2000;
 
     const adjustDprIfNeeded = (now: number) => {
@@ -542,13 +555,36 @@ const LaserFlow: React.FC<Props> = ({
       lastFpsCheckRef.current = now;
     };
 
-    const animate = () => {
-      raf = requestAnimationFrame(animate);
+    function startAnimation() {
+      if (raf === 0 && !pausedRef.current && inViewRef.current) {
+        raf = requestAnimationFrame(animate);
+      }
+    }
+
+    function stopAnimation() {
+      if (raf !== 0) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }
+
+    function animate(now: number) {
+      raf = 0;
       if (pausedRef.current || !inViewRef.current) return;
+
+      const elapsed = now - lastFrameTime;
+      if (elapsed < targetFrameInterval) {
+        startAnimation();
+        return;
+      }
+      lastFrameTime = now - (elapsed % targetFrameInterval);
 
       frameRef.current += 1;
       const shouldSkipFrame = reduceMotionRef.current && frameRef.current % 2 === 1;
-      if (shouldSkipFrame) return;
+      if (shouldSkipFrame) {
+        startAnimation();
+        return;
+      }
 
       timer.update();
 
@@ -584,9 +620,10 @@ const LaserFlow: React.FC<Props> = ({
       renderer.render(scene, camera);
 
       adjustDprIfNeeded(performance.now());
-    };
+      startAnimation();
+    }
 
-    animate();
+    startAnimation();
 
     return () => {
       cancelAnimationFrame(raf);
