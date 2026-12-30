@@ -322,7 +322,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </div>
             <BlogLanguageToggle locale={locale} slug={post.slug} />
           </div>
-          <h1 className="mt-5 max-w-5xl font-[var(--font-heading)] text-4xl font-medium leading-[1.04] tracking-[-0.045em] text-(--text-heading) sm:text-5xl md:mt-7 md:text-7xl">
+          <h1 className="mt-5 w-full font-[var(--font-heading)] text-4xl font-medium leading-[1.04] tracking-[-0.045em] text-(--text-heading) sm:text-5xl md:mt-7 md:text-7xl">
             <LocalizedBlogText
               initialLocale={locale}
               values={localizedValues}
@@ -330,7 +330,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             />
           </h1>
           {localizedValues[locale].excerpt && (
-            <Card className="mt-6 max-w-3xl border-(--color-border-subtle) bg-(--color-surface) shadow-none hover:translate-y-0 hover:border-(--color-border-subtle) hover:shadow-none md:mt-8">
+            <Card className="mt-6 w-full border-(--color-border-subtle) bg-(--color-surface) shadow-none hover:translate-y-0 hover:border-(--color-border-subtle) hover:shadow-none md:mt-8">
               <CardContent className="gap-0 p-5 md:p-6">
                 <p className="text-base leading-7 text-(--text-medium-emphasis) md:text-lg md:leading-8">
                   <LocalizedBlogText
