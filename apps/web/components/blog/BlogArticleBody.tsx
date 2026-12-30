@@ -44,6 +44,12 @@ function getCitationHostname(href: string | undefined) {
   }
 }
 
+function isInlineCitationLabel(label: string) {
+  return /(?:et al\.|[A-Z][\p{L}.'-]*(?:\s+[A-Z][\p{L}.'-]*)*\s+\(\d{4}\)|\(\d{4}\))/u.test(
+    label,
+  );
+}
+
 function createMarkdownComponents(
   headings: BlogHeading[],
   title: string,
@@ -106,6 +112,22 @@ function createMarkdownComponents(
     ),
     a: ({ children, href, ...props }) => {
       const hostname = getCitationHostname(href);
+      const label = getTextContent(children).trim();
+
+      if (isInlineCitationLabel(label)) {
+        return (
+          <a
+            {...props}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`Open ${hostname}`}
+            className="font-medium text-sky-300 underline decoration-sky-300/50 underline-offset-4 transition-colors hover:text-sky-200 hover:decoration-sky-200"
+          >
+            {children}
+          </a>
+        );
+      }
 
       return (
         <a
