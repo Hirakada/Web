@@ -13,7 +13,7 @@ export default function BlogTableOfContents({
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sticky, setSticky] = useState(false);
-  const [stickyLeft, setStickyLeft] = useState<number | null>(null);
+  const [stickyTop, setStickyTop] = useState(96);
   const tocRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -27,16 +27,16 @@ export default function BlogTableOfContents({
 
     const updateStickyState = () => {
       const tocBounds = toc.getBoundingClientRect();
-      const boundary = toc.closest<HTMLElement>("[data-toc-boundary]");
-      const boundaryBottom = boundary?.getBoundingClientRect().bottom ?? Infinity;
       const cardHeight = card.getBoundingClientRect().height;
       const headerOffset = 96;
-      const cardIsFixed =
-        tocBounds.top <= headerOffset &&
-        boundaryBottom > headerOffset + cardHeight + 16;
+      const nextStickyTop = Math.max(
+        headerOffset,
+        Math.round((window.innerHeight - cardHeight) / 2),
+      );
+      const cardIsFixed = tocBounds.top <= nextStickyTop;
 
       setSticky(cardIsFixed);
-      setStickyLeft(cardIsFixed ? tocBounds.left : null);
+      setStickyTop(cardIsFixed ? nextStickyTop : headerOffset);
     };
 
     updateStickyState();
@@ -102,11 +102,11 @@ export default function BlogTableOfContents({
 
       <div
         ref={cardRef}
-        style={stickyLeft === null ? undefined : { left: stickyLeft }}
-        className={`md:p-5 transition-[border-color,background-color,box-shadow,opacity] duration-300 ease-out ${
+        style={{ top: stickyTop }}
+        className={`md:p-5 md:sticky md:z-40 transition-[border-color,background-color,box-shadow,opacity] duration-300 ease-out ${
           sticky
-            ? "md:fixed md:right-auto md:top-24 md:z-40 md:w-[13rem] md:rounded-2xl md:border md:border-sky-300/35 md:bg-(--color-surface)/95 md:shadow-[0_16px_45px_rgba(2,132,199,0.16)] md:backdrop-blur-xl"
-            : "md:relative md:rounded-2xl md:border md:border-transparent md:bg-transparent"
+            ? "md:rounded-2xl md:border md:border-sky-300/35 md:bg-(--color-surface)/95 md:shadow-[0_16px_45px_rgba(2,132,199,0.16)] md:backdrop-blur-xl"
+            : "md:rounded-2xl md:border md:border-transparent md:bg-transparent"
         }`}
       >
         <nav

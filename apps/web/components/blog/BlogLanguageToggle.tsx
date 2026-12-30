@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 
 interface BlogLanguageToggleProps {
   locale: "en" | "id";
+  slug: string;
 }
 
 interface LanguageResponse {
@@ -12,6 +13,7 @@ interface LanguageResponse {
 
 export default function BlogLanguageToggle({
   locale,
+  slug,
 }: BlogLanguageToggleProps) {
   const router = useRouter();
 
@@ -31,6 +33,7 @@ export default function BlogLanguageToggle({
 
       const result = (await response.json()) as LanguageResponse;
       if (result.locale === nextLocale) {
+        router.push(`/journal/${nextLocale}/${slug}`);
         router.refresh();
       }
     } catch {

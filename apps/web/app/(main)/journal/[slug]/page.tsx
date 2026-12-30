@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 
 import { Card, CardContent } from "@hirakada/ui";
@@ -20,14 +20,20 @@ import {
 import { formatBlogDate, getReadingMinutes } from "@/lib/blog-content";
 
 interface ArticlePageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale?: "en" | "id" }>;
 }
 
 export const revalidate = 60;
 
 type ArticleLocale = "en" | "id";
 
-async function getArticleLocale(): Promise<ArticleLocale> {
+async function getArticleLocale(
+  routeLocale?: ArticleLocale,
+): Promise<ArticleLocale> {
+  if (routeLocale === "id" || routeLocale === "en") {
+    return routeLocale;
+  }
+
   const cookieStore = await cookies();
   const savedLocale = cookieStore.get("hirakada-blog-language")?.value;
 
@@ -71,8 +77,8 @@ function getArticlePresentation(
 export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const locale = await getArticleLocale();
+  const { slug, locale: routeLocale } = await params;
+  const locale = await getArticleLocale(routeLocale);
 
   try {
     const post = await getPublishedPostBySlug(slug);
@@ -91,7 +97,7 @@ export async function generateMetadata({
 
     const authorName =
       presentation.author?.name.trim() || presentation.author_name?.trim();
-    const canonical = `https://hirakada.com/journal/${post.slug}`;
+    const canonical = `https://hirakada.com/journal/${locale}/${post.slug}`;
     const image =
       presentation.cover_image ?? "/brand/web-app-manifest-512x512.png";
 
@@ -122,8 +128,13 @@ export async function generateMetadata({
 }
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
-  const { slug } = await params;
-  const locale = await getArticleLocale();
+  const { slug, locale: routeLocale } = await params;
+  const locale = await getArticleLocale(routeLocale);
+
+  if (!routeLocale) {
+    redirect(`/journal/${locale}/${slug}`);
+  }
+
   let post;
 
   try {
@@ -173,7 +184,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const slot = process.env.NEXT_PUBLIC_ADSENSE_SLOT?.trim();
   const substantial = presentation.content.trim().length >= 1500;
   const readingMinutes = getReadingMinutes(presentation.content);
-  const articleUrl = `https://hirakada.com/journal/${post.slug}`;
+  const articleUrl = `https://hirakada.com/journal/${locale}/${post.slug}`;
   const updatedDate = formatBlogDate(presentation.updated_at);
   const authorName =
     presentation.author?.name.trim() || presentation.author_name?.trim();
@@ -215,7 +226,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       name: "Hirakada",
       url: "https://hirakada.com",
     },
-    mainEntityOfPage: `https://hirakada.com/journal/${post.slug}`,
+    mainEntityOfPage: `https://hirakada.com/journal/${locale}/${post.slug}`,
   };
 
   return (
@@ -271,7 +282,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 </>
               )}
             </div>
-            <BlogLanguageToggle locale={locale} />
+            <BlogLanguageToggle locale={locale} slug={post.slug} />
           </div>
           <h1 className="mt-5 max-w-5xl font-[var(--font-heading)] text-4xl font-medium leading-[1.04] tracking-[-0.045em] text-(--text-heading) sm:text-5xl md:mt-7 md:text-7xl">
             {presentation.title}
@@ -334,7 +345,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           >
             {previousPost ? (
               <Link
-                href={`/journal/${previousPost.slug}`}
+                href={`/journal/${locale}/${previousPost.slug}`}
                 className="group min-h-20"
               >
                 <span className="text-xs uppercase tracking-[0.14em] text-(--text-muted)">
@@ -349,7 +360,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             )}
             {nextPost && (
               <Link
-                href={`/journal/${nextPost.slug}`}
+                href={`/journal/${locale}/${nextPost.slug}`}
                 className="group min-h-20 text-left sm:text-right"
               >
                 <span className="text-xs uppercase tracking-[0.14em] text-(--text-muted)">

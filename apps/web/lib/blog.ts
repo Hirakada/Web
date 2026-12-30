@@ -360,9 +360,19 @@ export async function getPublishedPostTranslation(
   postId: string,
   locale: "id",
 ) {
-  const supabase = await createBlogClient().catch((error: unknown) =>
-    failBlogQuery("detail", error, "client"),
-  );
+  let supabase;
+
+  try {
+    supabase = await createBlogClient();
+  } catch (error) {
+    console.warn("[Hirakada Blog] Translation unavailable", {
+      postId,
+      locale,
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+    return null;
+  }
+
   let result;
 
   try {
@@ -374,11 +384,22 @@ export async function getPublishedPostTranslation(
       .eq("published", true)
       .maybeSingle();
   } catch (error) {
-    failBlogQuery("detail", error, "query");
+    console.warn("[Hirakada Blog] Translation unavailable", {
+      postId,
+      locale,
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+    return null;
   }
 
   if (result.error) {
-    failBlogQuery("detail", result.error, "query");
+    console.warn("[Hirakada Blog] Translation unavailable", {
+      postId,
+      locale,
+      code: getErrorField(result.error, "code"),
+      message: getErrorField(result.error, "message"),
+    });
+    return null;
   }
 
   return (result.data as BlogPostTranslation | null) ?? null;
