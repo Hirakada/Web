@@ -310,7 +310,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </nav>
 
         <header className="relative top-auto z-auto mx-auto flex-col items-start justify-start border-b border-(--color-border) bg-transparent pb-9 pt-8 backdrop-blur-none md:pb-14 md:pt-12">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
               <span>Journal</span>
               {post.category && (
@@ -322,7 +322,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </div>
             <BlogLanguageToggle locale={locale} slug={post.slug} />
           </div>
-          <h1 className="mt-5 w-full font-[var(--font-heading)] text-4xl font-medium leading-[1.04] tracking-[-0.045em] text-(--text-heading) sm:text-5xl md:mt-7 md:text-7xl">
+          <h1 className="mt-5 w-full break-words font-[var(--font-heading)] text-4xl font-medium leading-[1.04] tracking-[-0.045em] text-(--text-heading) sm:text-5xl md:mt-7 md:text-7xl">
             <LocalizedBlogText
               initialLocale={locale}
               values={localizedValues}

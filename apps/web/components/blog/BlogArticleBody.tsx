@@ -355,7 +355,7 @@ export default function BlogArticleBody({
   return (
     <div
       data-toc-boundary
-      className="grid gap-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12"
+      className="grid min-w-0 gap-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12"
     >
       <div className="order-last min-w-0 md:order-2">
         <div className="min-w-0 w-full">

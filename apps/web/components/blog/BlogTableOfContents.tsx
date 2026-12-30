@@ -14,6 +14,7 @@ export default function BlogTableOfContents({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sticky, setSticky] = useState(false);
   const tocRef = useRef<HTMLElement>(null);
+  const initialTopRef = useRef<number | null>(null);
 
   useEffect(() => {
     const toc = tocRef.current;
@@ -24,7 +25,11 @@ export default function BlogTableOfContents({
 
     const updateStickyState = () => {
       const tocBounds = toc.getBoundingClientRect();
-      setSticky(tocBounds.top <= 96);
+      initialTopRef.current ??= tocBounds.top + window.scrollY;
+      const reachedStickyPosition =
+        window.scrollY + 96 >= (initialTopRef.current ?? 0);
+
+      setSticky(reachedStickyPosition);
     };
 
     updateStickyState();
@@ -75,7 +80,7 @@ export default function BlogTableOfContents({
   return (
     <aside
       ref={tocRef}
-      className="relative w-full md:sticky md:top-24 md:self-start md:pr-6"
+      className="relative w-full md:sticky md:top-24 md:z-40 md:h-fit md:max-h-[calc(100dvh-7rem)] md:self-start md:pr-6"
     >
       <button
         type="button"
@@ -98,7 +103,7 @@ export default function BlogTableOfContents({
         <nav
           id="blog-table-of-contents"
           aria-label="Table of contents"
-          className={`${open ? "block" : "hidden"} py-4 md:block md:py-0`}
+          className={`${open ? "block" : "hidden"} max-h-[70dvh] overflow-y-auto py-4 md:block md:max-h-[calc(100dvh-9rem)] md:overflow-y-auto md:py-0`}
         >
           <p className="mb-4 hidden text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-(--text-muted) md:block">
             On this page
