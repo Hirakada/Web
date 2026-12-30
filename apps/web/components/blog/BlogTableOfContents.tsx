@@ -13,30 +13,18 @@ export default function BlogTableOfContents({
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sticky, setSticky] = useState(false);
-  const [stickyTop, setStickyTop] = useState(96);
   const tocRef = useRef<HTMLElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const toc = tocRef.current;
-    const card = cardRef.current;
 
-    if (!toc || !card) {
+    if (!toc) {
       return;
     }
 
     const updateStickyState = () => {
       const tocBounds = toc.getBoundingClientRect();
-      const cardHeight = card.getBoundingClientRect().height;
-      const headerOffset = 96;
-      const nextStickyTop = Math.max(
-        headerOffset,
-        Math.round((window.innerHeight - cardHeight) / 2),
-      );
-      const cardIsFixed = tocBounds.top <= nextStickyTop;
-
-      setSticky(cardIsFixed);
-      setStickyTop(cardIsFixed ? nextStickyTop : headerOffset);
+      setSticky(tocBounds.top <= 96);
     };
 
     updateStickyState();
@@ -87,7 +75,7 @@ export default function BlogTableOfContents({
   return (
     <aside
       ref={tocRef}
-      className="relative w-full md:pr-6"
+      className="relative w-full md:sticky md:top-24 md:self-start md:pr-6"
     >
       <button
         type="button"
@@ -101,9 +89,7 @@ export default function BlogTableOfContents({
       </button>
 
       <div
-        ref={cardRef}
-        style={{ top: stickyTop }}
-        className={`md:p-5 md:sticky md:z-40 transition-[border-color,background-color,box-shadow,opacity] duration-300 ease-out ${
+        className={`md:p-5 md:z-40 transition-[border-color,background-color,box-shadow,opacity] duration-300 ease-out ${
           sticky
             ? "md:rounded-2xl md:border md:border-sky-300/35 md:bg-(--color-surface)/95 md:shadow-[0_16px_45px_rgba(2,132,199,0.16)] md:backdrop-blur-xl"
             : "md:rounded-2xl md:border md:border-transparent md:bg-transparent"
