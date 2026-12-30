@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies, headers } from "next/headers";
 
 import { Card, CardContent } from "@hirakada/ui";
 
@@ -9,9 +10,11 @@ import AdSenseUnit from "@/components/blog/AdSenseUnit";
 import BlogArticleActions from "@/components/blog/BlogArticleActions";
 import BlogArticleBody from "@/components/blog/BlogArticleBody";
 import BlogCard from "@/components/blog/BlogCard";
+import BlogLanguageToggle from "@/components/blog/BlogLanguageToggle";
 import {
   getPublishedPostBySlug,
   getPublishedPostIndex,
+  getPublishedPostTranslation,
   type BlogPostSummary,
 } from "@/lib/blog";
 import { formatBlogDate, getReadingMinutes } from "@/lib/blog-content";
@@ -22,40 +25,94 @@ interface ArticlePageProps {
 
 export const revalidate = 60;
 
+type ArticleLocale = "en" | "id";
+
+async function getArticleLocale(): Promise<ArticleLocale> {
+  const cookieStore = await cookies();
+  const savedLocale = cookieStore.get("hirakada-blog-language")?.value;
+
+  if (savedLocale === "id" || savedLocale === "en") {
+    return savedLocale;
+  }
+
+  const requestHeaders = await headers();
+  const primaryLanguage = requestHeaders
+    .get("accept-language")
+    ?.split(",")[0]
+    ?.split(";")[0]
+    ?.trim()
+    .toLowerCase()
+    .slice(0, 2);
+
+  return primaryLanguage === "id" ? "id" : "en";
+}
+
+function getArticlePresentation(
+  post: Awaited<ReturnType<typeof getPublishedPostBySlug>>,
+  translation: Awaited<ReturnType<typeof getPublishedPostTranslation>>,
+) {
+  if (!post) {
+    return null;
+  }
+
+  if (!translation) {
+    return post;
+  }
+
+  return {
+    ...post,
+    title: translation.title.trim() || post.title,
+    excerpt: translation.excerpt?.trim() || post.excerpt,
+    content: translation.content.trim() || post.content,
+    cover_image: translation.cover_image || post.cover_image,
+  };
+}
+
 export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
+  const locale = await getArticleLocale();
 
   try {
     const post = await getPublishedPostBySlug(slug);
     if (!post) {
       return {};
     }
+    const translation =
+      locale === "id"
+        ? await getPublishedPostTranslation(post.id, "id")
+        : null;
+    const presentation = getArticlePresentation(post, translation);
+
+    if (!presentation) {
+      return {};
+    }
 
     const authorName =
-      post.author?.name.trim() || post.author_name?.trim();
+      presentation.author?.name.trim() || presentation.author_name?.trim();
     const canonical = `https://hirakada.com/journal/${post.slug}`;
-    const image = post.cover_image ?? "/brand/web-app-manifest-512x512.png";
+    const image =
+      presentation.cover_image ?? "/brand/web-app-manifest-512x512.png";
 
     return {
-      title: post.title,
-      description: post.excerpt,
+      title: presentation.title,
+      description: presentation.excerpt,
       alternates: { canonical },
       openGraph: {
-        title: post.title,
-        description: post.excerpt,
+        title: presentation.title,
+        description: presentation.excerpt,
         url: canonical,
         type: "article",
-        publishedTime: post.created_at,
-        modifiedTime: post.updated_at,
+        publishedTime: presentation.created_at,
+        modifiedTime: presentation.updated_at,
         ...(authorName ? { authors: [authorName] } : {}),
-        images: [{ url: image, alt: post.title }],
+        images: [{ url: image, alt: presentation.title }],
       },
       twitter: {
         card: "summary_large_image",
-        title: post.title,
-        description: post.excerpt,
+        title: presentation.title,
+        description: presentation.excerpt,
         images: [image],
       },
     };
@@ -66,6 +123,7 @@ export async function generateMetadata({
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
+  const locale = await getArticleLocale();
   let post;
 
   try {
@@ -75,6 +133,16 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   }
 
   if (!post) {
+    notFound();
+  }
+
+  const translation =
+    locale === "id"
+      ? await getPublishedPostTranslation(post.id, "id")
+      : null;
+  const presentation = getArticlePresentation(post, translation);
+
+  if (!presentation) {
     notFound();
   }
 
@@ -103,35 +171,38 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     : [];
 
   const slot = process.env.NEXT_PUBLIC_ADSENSE_SLOT?.trim();
-  const substantial = post.content.trim().length >= 1500;
-  const readingMinutes = getReadingMinutes(post.content);
+  const substantial = presentation.content.trim().length >= 1500;
+  const readingMinutes = getReadingMinutes(presentation.content);
   const articleUrl = `https://hirakada.com/journal/${post.slug}`;
-  const updatedDate = formatBlogDate(post.updated_at);
-  const authorName = post.author?.name.trim() || post.author_name?.trim();
-  const authorUrl = post.author
-    ? `https://hirakada.com/blog/author/${encodeURIComponent(post.author.slug)}`
+  const updatedDate = formatBlogDate(presentation.updated_at);
+  const authorName =
+    presentation.author?.name.trim() || presentation.author_name?.trim();
+  const authorUrl = presentation.author
+    ? `https://hirakada.com/blog/author/${encodeURIComponent(presentation.author.slug)}`
     : undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    headline: post.title,
-    description: post.excerpt,
-    datePublished: post.created_at,
-    dateModified: post.updated_at,
-    image: post.cover_image
-      ? [post.cover_image]
+    headline: presentation.title,
+    description: presentation.excerpt,
+    datePublished: presentation.created_at,
+    dateModified: presentation.updated_at,
+    image: presentation.cover_image
+      ? [presentation.cover_image]
       : ["https://hirakada.com/brand/web-app-manifest-512x512.png"],
-    ...(post.author
+    ...(presentation.author
       ? {
           author: {
             "@type": "Person",
-            name: post.author.name,
+            name: presentation.author.name,
             url: authorUrl,
-            ...(post.author.avatar_url ? { image: post.author.avatar_url } : {}),
+            ...(presentation.author.avatar_url
+              ? { image: presentation.author.avatar_url }
+              : {}),
             sameAs: Array.from(
               new Set([
-                ...Object.values(post.author.social_links),
-                post.author.website,
+                ...Object.values(presentation.author.social_links),
+                presentation.author.website,
               ].filter((url): url is string => Boolean(url))),
             ),
           },
@@ -190,23 +261,26 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </nav>
 
         <header className="relative top-auto z-auto mx-auto flex-col items-start justify-start border-b border-(--color-border) bg-transparent pb-9 pt-8 backdrop-blur-none md:pb-14 md:pt-12">
-          <div className="flex items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
-            <span>Journal</span>
-            {post.category && (
-              <>
-                <span aria-hidden="true" className="text-(--color-border-strong)">/</span>
-                <span className="text-(--text-high-emphasis)">{post.category}</span>
-              </>
-            )}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
+              <span>Journal</span>
+              {post.category && (
+                <>
+                  <span aria-hidden="true" className="text-(--color-border-strong)">/</span>
+                  <span className="text-(--text-high-emphasis)">{post.category}</span>
+                </>
+              )}
+            </div>
+            <BlogLanguageToggle locale={locale} />
           </div>
           <h1 className="mt-5 max-w-5xl font-[var(--font-heading)] text-4xl font-medium leading-[1.04] tracking-[-0.045em] text-(--text-heading) sm:text-5xl md:mt-7 md:text-7xl">
-            {post.title}
+            {presentation.title}
           </h1>
-          {post.excerpt && (
+          {presentation.excerpt && (
             <Card className="mt-6 max-w-3xl border-(--color-border-subtle) bg-(--color-surface) shadow-none hover:translate-y-0 hover:border-(--color-border-subtle) hover:shadow-none md:mt-8">
               <CardContent className="gap-0 p-5 md:p-6">
                 <p className="text-base leading-7 text-(--text-medium-emphasis) md:text-lg md:leading-8">
-                  {post.excerpt}
+                  {presentation.excerpt}
                 </p>
               </CardContent>
             </Card>
@@ -219,11 +293,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <span aria-hidden="true">/</span>
             <span>{readingMinutes} min read</span>
           </div>
-          {post.cover_image && (
+          {presentation.cover_image && (
             <div className="relative mt-9 aspect-[16/9] overflow-hidden bg-(--color-surface)">
               <Image
-                src={post.cover_image}
-                alt={post.title}
+                src={presentation.cover_image}
+                alt={presentation.title}
                 fill
                 sizes="(max-width: 896px) 100vw, 896px"
                 className="object-cover"
@@ -239,10 +313,16 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </div>
         )}
 
-        {post.content.trim() && (
+        {presentation.content.trim() && (
           <div className="mt-10 w-full md:mt-14">
-            <BlogArticleActions articleUrl={articleUrl} title={post.title}>
-              <BlogArticleBody content={post.content} title={post.title} />
+            <BlogArticleActions
+              articleUrl={articleUrl}
+              title={presentation.title}
+            >
+              <BlogArticleBody
+                content={presentation.content}
+                title={presentation.title}
+              />
             </BlogArticleActions>
           </div>
         )}

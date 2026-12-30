@@ -31,6 +31,19 @@ function getTextContent(children: ReactNode): string {
     .join("");
 }
 
+function getCitationHostname(href: string | undefined) {
+  if (!href) {
+    return "External source";
+  }
+
+  try {
+    const url = new URL(href);
+    return url.hostname.replace(/^www\./, "");
+  } catch {
+    return "External source";
+  }
+}
+
 function createMarkdownComponents(
   headings: BlogHeading[],
   title: string,
@@ -91,14 +104,41 @@ function createMarkdownComponents(
         {children}
       </p>
     ),
-    a: ({ children, ...props }) => (
-      <a
-        {...props}
-        className="text-(--text-high-emphasis) underline decoration-(--color-border-strong) underline-offset-4 transition-colors hover:decoration-(--text-high-emphasis)"
-      >
-        {children}
-      </a>
-    ),
+    a: ({ children, href, ...props }) => {
+      const hostname = getCitationHostname(href);
+
+      return (
+        <a
+          {...props}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`Open ${hostname}`}
+          className="group/citation relative inline-flex max-w-full items-baseline gap-1.5 rounded-md border border-(--color-border-strong) px-2 py-0.5 align-baseline font-medium text-sky-300 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300/70 hover:bg-sky-300/10 hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/40"
+        >
+          <span className="min-w-0">{children}</span>
+          <span aria-hidden="true" className="text-[0.65em] transition-transform duration-200 group-hover/citation:translate-x-0.5 group-hover/citation:-translate-y-0.5">
+            ↗
+          </span>
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute bottom-full left-0 z-50 mb-2 hidden w-72 max-w-[calc(100vw-2rem)] translate-y-1 opacity-0 transition-all duration-200 group-hover/citation:block group-hover/citation:translate-y-0 group-hover/citation:opacity-100 group-focus-visible/citation:block group-focus-visible/citation:translate-y-0 group-focus-visible/citation:opacity-100"
+          >
+            <Card className="gap-0 p-4 shadow-xl hover:translate-y-0">
+              <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-sky-300">
+                {hostname}
+              </span>
+              <span className="mt-1 block text-sm font-medium leading-5 text-(--text-high-emphasis)">
+                {getTextContent(children)}
+              </span>
+              <span className="mt-2 block text-xs text-(--text-muted)">
+                Open source in a new tab
+              </span>
+            </Card>
+          </span>
+        </a>
+      );
+    },
     strong: ({ children, ...props }) => (
       <strong {...props} className="font-semibold text-sky-300">
         {children}

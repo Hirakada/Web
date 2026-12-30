@@ -77,6 +77,23 @@ export interface BlogPost extends BlogPostSummary {
   author_name?: string | null;
 }
 
+export interface BlogPostTranslation {
+  id: string;
+  post_id: string;
+  locale: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  content: string;
+  cover_image: string | null;
+  seo_title: string | null;
+  seo_description: string | null;
+  published: boolean;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 const AUTHOR_FIELDS =
   "id, name, slug, bio, avatar_url, website, social_links";
 
@@ -338,6 +355,34 @@ export const getPublishedPostBySlug = cache(async (slug: string) => {
     author: parseBlogAuthor(post.author),
   };
 });
+
+export async function getPublishedPostTranslation(
+  postId: string,
+  locale: "id",
+) {
+  const supabase = await createBlogClient().catch((error: unknown) =>
+    failBlogQuery("detail", error, "client"),
+  );
+  let result;
+
+  try {
+    result = await supabase
+      .from("post_translations")
+      .select("*")
+      .eq("post_id", postId)
+      .eq("locale", locale)
+      .eq("published", true)
+      .maybeSingle();
+  } catch (error) {
+    failBlogQuery("detail", error, "query");
+  }
+
+  if (result.error) {
+    failBlogQuery("detail", result.error, "query");
+  }
+
+  return (result.data as BlogPostTranslation | null) ?? null;
+}
 
 export const getPublishedAuthorBySlug = cache(async (slug: string) => {
   const supabase = await createBlogClient().catch((error: unknown) =>

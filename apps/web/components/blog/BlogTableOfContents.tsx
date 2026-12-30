@@ -13,18 +13,30 @@ export default function BlogTableOfContents({
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sticky, setSticky] = useState(false);
+  const [stickyLeft, setStickyLeft] = useState<number | null>(null);
   const tocRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const toc = tocRef.current;
+    const card = cardRef.current;
 
-    if (!toc) {
+    if (!toc || !card) {
       return;
     }
 
     const updateStickyState = () => {
-      const bounds = toc.getBoundingClientRect();
-      setSticky(bounds.top <= 96);
+      const tocBounds = toc.getBoundingClientRect();
+      const boundary = toc.closest<HTMLElement>("[data-toc-boundary]");
+      const boundaryBottom = boundary?.getBoundingClientRect().bottom ?? Infinity;
+      const cardHeight = card.getBoundingClientRect().height;
+      const headerOffset = 96;
+      const cardIsFixed =
+        tocBounds.top <= headerOffset &&
+        boundaryBottom > headerOffset + cardHeight + 16;
+
+      setSticky(cardIsFixed);
+      setStickyLeft(cardIsFixed ? tocBounds.left : null);
     };
 
     updateStickyState();
@@ -75,7 +87,7 @@ export default function BlogTableOfContents({
   return (
     <aside
       ref={tocRef}
-      className="relative w-full md:min-h-0 md:self-stretch md:pr-6"
+      className="relative w-full md:pr-6"
     >
       <button
         type="button"
@@ -89,10 +101,12 @@ export default function BlogTableOfContents({
       </button>
 
       <div
-        className={`transition-[transform,border-color,background-color,box-shadow,opacity] duration-300 ease-out ${
+        ref={cardRef}
+        style={stickyLeft === null ? undefined : { left: stickyLeft }}
+        className={`md:p-5 transition-[border-color,background-color,box-shadow,opacity] duration-300 ease-out ${
           sticky
-            ? "md:sticky md:top-24 md:z-40 md:rounded-2xl md:border md:border-(--color-border) md:bg-(--color-background)/95 md:p-5 md:shadow-lg md:backdrop-blur-xl"
-            : "md:relative md:rounded-none md:border md:border-transparent md:bg-transparent md:p-0"
+            ? "md:fixed md:right-auto md:top-24 md:z-40 md:w-[13rem] md:rounded-2xl md:border md:border-sky-300/35 md:bg-(--color-surface)/95 md:shadow-[0_16px_45px_rgba(2,132,199,0.16)] md:backdrop-blur-xl"
+            : "md:relative md:rounded-2xl md:border md:border-transparent md:bg-transparent"
         }`}
       >
         <nav
