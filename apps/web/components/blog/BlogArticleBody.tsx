@@ -4,6 +4,7 @@ import {
   Children,
   cloneElement,
   isValidElement,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
@@ -58,6 +59,7 @@ function isInlineCitationLabel(label: string) {
 
 function markTerminalCitation(children: ReactNode) {
   const items = Children.toArray(children);
+  let citationIndex = -1;
 
   for (let index = items.length - 1; index >= 0; index -= 1) {
     const item = items[index];
@@ -72,13 +74,32 @@ function markTerminalCitation(children: ReactNode) {
         children?: ReactNode;
       }>(item)
     ) {
-      items[index] = cloneElement(item, {
-        "data-citation-at-end": true,
-      });
+      citationIndex = index;
+      break;
     }
 
-    break;
+    return items;
   }
+
+  if (citationIndex < 0) {
+    return items;
+  }
+
+  const previousItem = items[citationIndex - 1];
+  if (typeof previousItem === "string" && previousItem.endsWith(" (")) {
+    items[citationIndex - 1] = previousItem.slice(0, -2);
+  }
+
+  const nextItem = items[citationIndex + 1];
+  if (typeof nextItem === "string" && nextItem.startsWith(")")) {
+    items[citationIndex + 1] = nextItem.slice(1);
+  }
+
+  const citation = items[citationIndex];
+  items[citationIndex] = cloneElement(
+    citation as ReactElement<{ "data-citation-at-end": boolean }>,
+    { "data-citation-at-end": true },
+  );
 
   return items;
 }
@@ -147,6 +168,10 @@ function createMarkdownComponents(
       const citationAtEnd = Reflect.get(props, "data-citation-at-end") === true;
       const hostname = getCitationHostname(href);
       const label = getTextContent(children).trim();
+      const citationLabel =
+        citationAtEnd && isInlineCitationLabel(label)
+          ? label.replace(/\s+\((\d{4})\)\s*$/, " $1")
+          : label;
 
       if (isInlineCitationLabel(label) && !citationAtEnd) {
         return (
@@ -172,7 +197,11 @@ function createMarkdownComponents(
           title={`Open ${hostname}`}
           className="group/citation relative inline-flex max-w-full items-baseline gap-1.5 rounded-md border border-(--color-border-strong) px-2 py-0.5 align-baseline font-medium text-(--text-medium-emphasis) no-underline transition-all duration-200 hover:-translate-y-0.5 hover:border-(--color-border-strong) hover:bg-(--color-primary-subtle) hover:text-(--text-high-emphasis) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-border-strong)"
         >
-          <span className="min-w-0">{children}</span>
+          <span className="min-w-0">
+            {citationAtEnd && citationLabel !== label
+              ? citationLabel
+              : children}
+          </span>
           <span aria-hidden="true" className="text-[0.65em] transition-transform duration-200 group-hover/citation:translate-x-0.5 group-hover/citation:-translate-y-0.5">
             ↗
           </span>
