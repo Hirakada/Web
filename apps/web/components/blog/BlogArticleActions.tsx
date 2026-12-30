@@ -3,6 +3,8 @@
 import { useRef, useState, type ClipboardEvent, type ReactNode } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 
+import { Button } from "@hirakada/ui";
+
 interface BlogArticleActionsProps {
   articleUrl: string;
   title: string;
@@ -81,36 +83,36 @@ export default function BlogArticleActions({
 
   return (
     <div onCopy={addCopyAttribution}>
-      <div className="mb-6 flex flex-wrap items-center gap-3 border-y border-(--color-border) py-4">
-        <p className="mr-auto text-xs text-(--text-muted)">
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <p className="mr-auto min-w-0 text-xs text-(--text-muted)">
           Buka di:{" "}
           <a
             href={articleUrl}
-            className="underline decoration-(--color-border-strong) underline-offset-4 hover:text-(--text-high-emphasis)"
+            className="break-all underline decoration-(--color-border-strong) underline-offset-4 hover:text-(--text-high-emphasis)"
           >
             {articleUrl.replace(/^https?:\/\//, "")}
           </a>
         </p>
-        <button
+        <Button
           type="button"
           onClick={copyArticleLink}
-          className="inline-flex min-h-10 items-center gap-2 border border-(--color-border) px-3 text-sm text-(--text-high-emphasis) transition-colors hover:bg-(--color-primary-subtle) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-border-strong)"
+          startIcon={
+            copied ? (
+              <Check aria-hidden="true" size={16} />
+            ) : (
+              <Copy aria-hidden="true" size={16} />
+            )
+          }
         >
-          {copied ? (
-            <Check aria-hidden="true" size={16} />
-          ) : (
-            <Copy aria-hidden="true" size={16} />
-          )}
           Salin tautan
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={shareArticle}
-          className="inline-flex min-h-10 items-center gap-2 border border-(--color-border) px-3 text-sm text-(--text-high-emphasis) transition-colors hover:bg-(--color-primary-subtle) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-border-strong)"
+          startIcon={<Share2 aria-hidden="true" size={16} />}
         >
-          <Share2 aria-hidden="true" size={16} />
           Bagikan
-        </button>
+        </Button>
         <span className="sr-only" aria-live="polite">
           {status}
         </span>

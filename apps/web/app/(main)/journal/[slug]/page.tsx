@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Card, CardContent } from "@hirakada/ui";
+
 import AdSenseUnit from "@/components/blog/AdSenseUnit";
 import BlogArticleActions from "@/components/blog/BlogArticleActions";
 import BlogArticleBody from "@/components/blog/BlogArticleBody";
@@ -104,7 +106,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const substantial = post.content.trim().length >= 1500;
   const readingMinutes = getReadingMinutes(post.content);
   const articleUrl = `https://hirakada.com/journal/${post.slug}`;
-  const publishedDate = formatBlogDate(post.created_at);
   const updatedDate = formatBlogDate(post.updated_at);
   const authorName = post.author?.name.trim() || post.author_name?.trim();
   const authorUrl = post.author
@@ -147,14 +148,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   };
 
   return (
-    <article className="px-(--global-padding-x) pb-(--section-padding-y)">
+    <article className="pb-(--section-padding-y)">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="mx-auto w-full max-w-(--container-width) px-(--global-padding-x)">
         <nav
           aria-label="Breadcrumb"
           className="py-5 text-xs text-(--text-muted) md:py-7"
@@ -202,23 +203,21 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             {post.title}
           </h1>
           {post.excerpt && (
-            <p className="mt-6 max-w-3xl border-l-2 border-(--color-border-strong) pl-5 text-lg leading-8 text-(--text-medium-emphasis) md:mt-8 md:pl-6 md:text-xl">
-              {post.excerpt}
-            </p>
+            <Card className="mt-6 max-w-3xl border-(--color-border-subtle) bg-(--color-surface) shadow-none hover:translate-y-0 hover:border-(--color-border-subtle) hover:shadow-none md:mt-8">
+              <CardContent className="gap-0 p-5 md:p-6">
+                <p className="text-base leading-7 text-(--text-medium-emphasis) md:text-lg md:leading-8">
+                  {post.excerpt}
+                </p>
+              </CardContent>
+            </Card>
           )}
           <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-(--text-muted)">
-            <time dateTime={post.created_at}>{publishedDate}</time>
+            <span>
+              Last updated{" "}
+              <time dateTime={post.updated_at}>{updatedDate}</time>
+            </span>
             <span aria-hidden="true">/</span>
             <span>{readingMinutes} min read</span>
-            {updatedDate !== publishedDate && (
-              <span className="inline-flex items-center gap-3">
-                <span aria-hidden="true">/</span>
-                <span>
-                  Updated{" "}
-                  <time dateTime={post.updated_at}>{updatedDate}</time>
-                </span>
-              </span>
-            )}
           </div>
           {post.cover_image && (
             <div className="relative mt-9 aspect-[16/9] overflow-hidden bg-(--color-surface)">
@@ -241,7 +240,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         )}
 
         {post.content.trim() && (
-          <div className="mx-auto mt-10 max-w-6xl md:mt-14">
+          <div className="mt-10 w-full md:mt-14">
             <BlogArticleActions articleUrl={articleUrl} title={post.title}>
               <BlogArticleBody content={post.content} title={post.title} />
             </BlogArticleActions>

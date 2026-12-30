@@ -7,6 +7,8 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 
+import { Card } from "@hirakada/ui";
+
 import BlogTableOfContents from "@/components/blog/BlogTableOfContents";
 import {
   extractBlogHeadings,
@@ -123,12 +125,30 @@ function createMarkdownComponents(
         {children}
       </ul>
     ),
-    ol: ({ children, ...props }) => (
+    ol: ({ children, start, ...props }) => (
       <ol
         {...props}
-        className="my-7 list-decimal space-y-3 pl-6 text-base leading-8 text-(--text-medium-emphasis) marker:font-semibold marker:text-(--text-high-emphasis) md:text-lg"
+        start={start}
+        className="my-8 grid list-none gap-3 p-0 lg:grid-cols-2"
       >
-        {children}
+        {Children.map(children, (child, index) => {
+          if (!isValidElement<{ children?: ReactNode; className?: string }>(child)) {
+            return child;
+          }
+
+          return (
+            <li key={child.key ?? `ordered-step-${index}`} className="list-none">
+              <Card className="h-full flex-row items-start gap-4 p-4 hover:translate-y-0 hover:shadow-sm [&_p]:my-0">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-(--color-primary-subtle) font-mono text-xs font-semibold text-sky-300">
+                  {String((start ?? 1) + index).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1 text-sm leading-7 text-(--text-medium-emphasis) md:text-base">
+                  {child.props.children}
+                </div>
+              </Card>
+            </li>
+          );
+        })}
       </ol>
     ),
     img: ({ alt, ...props }) => (
@@ -193,7 +213,7 @@ export default function BlogArticleBody({
       className="grid gap-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12"
     >
       <div className="order-last min-w-0 md:order-2">
-        <div className="min-w-0 max-w-[72ch]">
+        <div className="min-w-0 w-full">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeSanitize]}

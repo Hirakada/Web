@@ -48,13 +48,13 @@ export default function BlogTableOfContents({
   }
 
   return (
-    <aside className="w-full md:self-stretch md:border-r md:border-(--color-border) md:pr-6">
+    <aside className="w-full md:self-stretch md:pr-6">
       <button
         type="button"
         aria-expanded={open}
         aria-controls="blog-table-of-contents"
         onClick={() => setOpen((current) => !current)}
-        className="flex min-h-11 w-full items-center justify-between border-y border-(--color-border) py-3 text-left text-sm font-semibold text-(--text-high-emphasis) md:hidden"
+        className="flex min-h-11 w-full items-center justify-between py-3 text-left text-sm font-semibold text-(--text-high-emphasis) md:hidden"
       >
         <span>On this page</span>
         <span aria-hidden="true">{open ? "−" : "+"}</span>
@@ -65,10 +65,10 @@ export default function BlogTableOfContents({
         aria-label="Table of contents"
         className={`${open ? "block" : "hidden"} py-4 md:block md:py-0`}
       >
-        <p className="mb-4 hidden border-b border-(--color-border) pb-4 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-(--text-muted) md:block">
+        <p className="mb-4 hidden text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-(--text-muted) md:block">
           On this page
         </p>
-        <ol className="space-y-1 border-l border-(--color-border) pl-4 md:border-0 md:pl-0">
+        <ol className="space-y-1">
           {headings.map((heading) => {
             const numberedHeading =
               heading.level === 2
@@ -80,24 +80,23 @@ export default function BlogTableOfContents({
             const active = activeId === heading.id;
 
             return (
-              <li
-                key={heading.id}
-                className={heading.level === 3 ? "ml-3 md:ml-2" : undefined}
-              >
+              <li key={heading.id}>
                 <Link
                   href={`#${heading.id}`}
                   aria-current={active ? "location" : undefined}
                   onClick={() => setOpen(false)}
-                  className={`group flex min-h-10 items-start gap-3 border-l-2 py-2 pl-3 text-sm transition-colors md:min-h-0 ${
+                  className={`group grid min-h-10 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 py-2 text-sm transition-colors md:min-h-0 ${
                     active
-                      ? "border-(--color-border-strong) font-semibold text-(--text-high-emphasis)"
-                      : "border-transparent text-(--text-muted) hover:border-(--color-border-strong) hover:text-(--text-high-emphasis)"
+                      ? "font-semibold text-(--text-high-emphasis)"
+                      : "text-(--text-muted) hover:text-(--text-high-emphasis)"
                   }`}
                 >
-                  {numberedHeading && (
-                    <span className="mt-0.5 w-4 shrink-0 font-mono text-[0.65rem] text-sky-300">
+                  {numberedHeading ? (
+                    <span className="mt-0.5 font-mono text-[0.65rem] text-sky-300">
                       {numberedHeading[1]?.padStart(2, "0")}
                     </span>
+                  ) : (
+                    <span aria-hidden="true" />
                   )}
                   <span className="leading-5">{title}</span>
                 </Link>
