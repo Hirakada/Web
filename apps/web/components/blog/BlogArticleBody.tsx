@@ -1,5 +1,8 @@
+"use client";
+
 import {
   Children,
+  cloneElement,
   isValidElement,
   type ReactNode,
 } from "react";
@@ -10,6 +13,9 @@ import remarkGfm from "remark-gfm";
 import { Card } from "@hirakada/ui";
 
 import BlogTableOfContents from "@/components/blog/BlogTableOfContents";
+import { useBlogLocale } from "@/components/blog/useBlogLocale";
+import type { BlogLocale } from "@/lib/blog-locale";
+import type { LocalizedBlogValue } from "@/components/blog/useBlogLocale";
 import {
   extractBlogHeadings,
   type BlogHeading,
@@ -48,6 +54,33 @@ function isInlineCitationLabel(label: string) {
   return /(?:et al\.|[A-Z][\p{L}.'-]*(?:\s+[A-Z][\p{L}.'-]*)*\s+\(\d{4}\)|\(\d{4}\))/u.test(
     label,
   );
+}
+
+function markTerminalCitation(children: ReactNode) {
+  const items = Children.toArray(children);
+
+  for (let index = items.length - 1; index >= 0; index -= 1) {
+    const item = items[index];
+
+    if (typeof item === "string" && item.trim() === "") {
+      continue;
+    }
+
+    if (
+      isValidElement<{
+        "data-citation-at-end"?: boolean;
+        children?: ReactNode;
+      }>(item)
+    ) {
+      items[index] = cloneElement(item, {
+        "data-citation-at-end": true,
+      });
+    }
+
+    break;
+  }
+
+  return items;
 }
 
 function createMarkdownComponents(
@@ -107,14 +140,15 @@ function createMarkdownComponents(
         {...props}
         className="my-5 text-base leading-8 text-(--text-medium-emphasis) md:text-[1.125rem] md:leading-[1.9]"
       >
-        {children}
+        {markTerminalCitation(children)}
       </p>
     ),
     a: ({ children, href, ...props }) => {
+      const citationAtEnd = Reflect.get(props, "data-citation-at-end") === true;
       const hostname = getCitationHostname(href);
       const label = getTextContent(children).trim();
 
-      if (isInlineCitationLabel(label)) {
+      if (isInlineCitationLabel(label) && !citationAtEnd) {
         return (
           <a
             {...props}
@@ -273,12 +307,21 @@ function createMarkdownComponents(
 export default function BlogArticleBody({
   content,
   title,
+  initialLocale,
+  localizedValues,
 }: {
   content: string;
   title: string;
+  initialLocale?: BlogLocale;
+  localizedValues?: Record<BlogLocale, LocalizedBlogValue>;
 }) {
-  const headings = extractBlogHeadings(content);
-  const components = createMarkdownComponents(headings, title);
+  const locale = useBlogLocale(initialLocale ?? "en");
+  const selectedContent =
+    localizedValues?.[locale]?.content ?? content;
+  const selectedTitle =
+    localizedValues?.[locale]?.title ?? title;
+  const headings = extractBlogHeadings(selectedContent);
+  const components = createMarkdownComponents(headings, selectedTitle);
 
   return (
     <div
@@ -292,7 +335,7 @@ export default function BlogArticleBody({
             rehypePlugins={[rehypeSanitize]}
             components={components}
           >
-            {content}
+            {selectedContent}
           </ReactMarkdown>
         </div>
       </div>

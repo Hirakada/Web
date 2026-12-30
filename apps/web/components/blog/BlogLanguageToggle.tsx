@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 
+import type { BlogLocale } from "@/lib/blog-locale";
+
 interface BlogLanguageToggleProps {
-  locale: "en" | "id";
+  locale: BlogLocale;
   slug: string;
 }
 
@@ -17,7 +19,7 @@ export default function BlogLanguageToggle({
 }: BlogLanguageToggleProps) {
   const router = useRouter();
 
-  async function changeLanguage(nextLocale: "en" | "id") {
+  async function changeLanguage(nextLocale: BlogLocale) {
     try {
       const response = await fetch("/api/blog/language", {
         method: "POST",
@@ -33,8 +35,17 @@ export default function BlogLanguageToggle({
 
       const result = (await response.json()) as LanguageResponse;
       if (result.locale === nextLocale) {
+        window.dispatchEvent(
+          new CustomEvent<BlogLocale>("hirakada-blog-language", {
+            detail: nextLocale,
+          }),
+        );
+        window.history.replaceState(
+          null,
+          "",
+          `/journal/${nextLocale}/${slug}`,
+        );
         router.push(`/journal/${nextLocale}/${slug}`);
-        router.refresh();
       }
     } catch {
       return;

@@ -11,6 +11,7 @@ import BlogArticleActions from "@/components/blog/BlogArticleActions";
 import BlogArticleBody from "@/components/blog/BlogArticleBody";
 import BlogCard from "@/components/blog/BlogCard";
 import BlogLanguageToggle from "@/components/blog/BlogLanguageToggle";
+import LocalizedBlogText from "@/components/blog/LocalizedBlogText";
 import {
   getPublishedPostBySlug,
   getPublishedPostIndex,
@@ -20,7 +21,7 @@ import {
 import { formatBlogDate, getReadingMinutes } from "@/lib/blog-content";
 
 interface ArticlePageProps {
-  params: Promise<{ slug: string; locale?: "en" | "id" }>;
+  params: Promise<{ segments: string[] }>;
 }
 
 export const revalidate = 60;
@@ -28,7 +29,7 @@ export const revalidate = 60;
 type ArticleLocale = "en" | "id";
 
 async function getArticleLocale(
-  routeLocale?: ArticleLocale,
+  routeLocale?: string,
 ): Promise<ArticleLocale> {
   if (routeLocale === "id" || routeLocale === "en") {
     return routeLocale;
@@ -77,10 +78,17 @@ function getArticlePresentation(
 export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
-  const { slug, locale: routeLocale } = await params;
+  const { segments } = await params;
+  const routeLocale =
+    segments.length === 2 ? segments[0] : undefined;
+  const slug = segments.at(-1);
   const locale = await getArticleLocale(routeLocale);
 
   try {
+    if (!slug) {
+      return {};
+    }
+
     const post = await getPublishedPostBySlug(slug);
     if (!post) {
       return {};
@@ -128,10 +136,17 @@ export async function generateMetadata({
 }
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
-  const { slug, locale: routeLocale } = await params;
+  const { segments } = await params;
+  const routeLocale =
+    segments.length === 2 ? segments[0] : undefined;
+  const slug = segments.at(-1);
   const locale = await getArticleLocale(routeLocale);
 
-  if (!routeLocale) {
+  if (!slug) {
+    notFound();
+  }
+
+  if (segments.length === 1) {
     redirect(`/journal/${locale}/${slug}`);
   }
 
@@ -229,6 +244,29 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     mainEntityOfPage: `https://hirakada.com/journal/${locale}/${post.slug}`,
   };
 
+  const localizedValues = {
+    en: {
+      title: post.title,
+      excerpt: post.excerpt,
+      content: post.content,
+      cover_image: post.cover_image,
+    },
+    id:
+      translation && translation.published
+        ? {
+            title: translation.title,
+            excerpt: translation.excerpt ?? "",
+            content: translation.content,
+            cover_image: translation.cover_image,
+          }
+        : {
+            title: post.title,
+            excerpt: post.excerpt,
+            content: post.content,
+            cover_image: post.cover_image,
+          },
+  };
+
   return (
     <article className="pb-(--section-padding-y)">
       <script
@@ -285,13 +323,21 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <BlogLanguageToggle locale={locale} slug={post.slug} />
           </div>
           <h1 className="mt-5 max-w-5xl font-[var(--font-heading)] text-4xl font-medium leading-[1.04] tracking-[-0.045em] text-(--text-heading) sm:text-5xl md:mt-7 md:text-7xl">
-            {presentation.title}
+            <LocalizedBlogText
+              initialLocale={locale}
+              values={localizedValues}
+              field="title"
+            />
           </h1>
-          {presentation.excerpt && (
+          {localizedValues[locale].excerpt && (
             <Card className="mt-6 max-w-3xl border-(--color-border-subtle) bg-(--color-surface) shadow-none hover:translate-y-0 hover:border-(--color-border-subtle) hover:shadow-none md:mt-8">
               <CardContent className="gap-0 p-5 md:p-6">
                 <p className="text-base leading-7 text-(--text-medium-emphasis) md:text-lg md:leading-8">
-                  {presentation.excerpt}
+                  <LocalizedBlogText
+                    initialLocale={locale}
+                    values={localizedValues}
+                    field="excerpt"
+                  />
                 </p>
               </CardContent>
             </Card>
@@ -333,6 +379,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <BlogArticleBody
                 content={presentation.content}
                 title={presentation.title}
+                initialLocale={locale}
+                localizedValues={localizedValues}
               />
             </BlogArticleActions>
           </div>
