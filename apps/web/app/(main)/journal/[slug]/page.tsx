@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 
 import AdSenseUnit from "@/components/blog/AdSenseUnit";
 import BlogArticleActions from "@/components/blog/BlogArticleActions";
-import BlogAuthorProfile from "@/components/blog/BlogAuthorProfile";
 import BlogArticleBody from "@/components/blog/BlogArticleBody";
 import BlogCard from "@/components/blog/BlogCard";
 import {
@@ -189,28 +188,28 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </ol>
         </nav>
 
-        <header className="relative top-auto z-auto mx-auto flex-col items-start justify-start border-b border-(--color-border) bg-transparent pb-9 pt-8 backdrop-blur-none md:pb-12 md:pt-12">
-          {post.category && (
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
-              {post.category}
-            </p>
-          )}
-          <h1 className="mt-4 text-4xl font-semibold leading-[1.08] tracking-tight text-(--text-heading) sm:text-5xl md:text-6xl">
+        <header className="relative top-auto z-auto mx-auto flex-col items-start justify-start border-b border-(--color-border) bg-transparent pb-9 pt-8 backdrop-blur-none md:pb-14 md:pt-12">
+          <div className="flex items-center gap-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
+            <span>Journal</span>
+            {post.category && (
+              <>
+                <span aria-hidden="true" className="text-(--color-border-strong)">/</span>
+                <span className="text-(--text-high-emphasis)">{post.category}</span>
+              </>
+            )}
+          </div>
+          <h1 className="mt-5 max-w-5xl font-[var(--font-heading)] text-4xl font-medium leading-[1.04] tracking-[-0.045em] text-(--text-heading) sm:text-5xl md:mt-7 md:text-7xl">
             {post.title}
           </h1>
           {post.excerpt && (
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-(--text-medium-emphasis) md:text-xl">
+            <p className="mt-6 max-w-3xl border-l-2 border-(--color-border-strong) pl-5 text-lg leading-8 text-(--text-medium-emphasis) md:mt-8 md:pl-6 md:text-xl">
               {post.excerpt}
             </p>
           )}
-          <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-(--text-muted)">
-            <BlogAuthorProfile
-              author={post.author ?? null}
-              variant="byline"
-              fallbackName={authorName ?? null}
-              publishedAt={post.created_at}
-              readingMinutes={readingMinutes}
-            />
+          <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-(--text-muted)">
+            <time dateTime={post.created_at}>{publishedDate}</time>
+            <span aria-hidden="true">/</span>
+            <span>{readingMinutes} min read</span>
             {updatedDate !== publishedDate && (
               <span className="inline-flex items-center gap-3">
                 <span aria-hidden="true">/</span>
@@ -247,12 +246,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <BlogArticleBody content={post.content} title={post.title} />
             </BlogArticleActions>
           </div>
-        )}
-
-        {post.author && (
-          <footer className="mx-auto mt-14 max-w-4xl border-y border-(--color-border) py-7 md:mt-16 md:py-9">
-            <BlogAuthorProfile author={post.author} variant="full" />
-          </footer>
         )}
 
         {(previousPost || nextPost) && (

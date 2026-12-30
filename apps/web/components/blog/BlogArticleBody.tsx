@@ -46,7 +46,7 @@ function createMarkdownComponents(
       }
 
       return (
-        <h2 className="mt-10 text-2xl font-semibold leading-tight text-(--text-heading) md:text-3xl">
+        <h2 className="mt-12 font-[var(--font-heading)] text-3xl font-medium leading-tight tracking-tight text-(--text-heading) md:text-4xl">
           {children}
         </h2>
       );
@@ -60,7 +60,7 @@ function createMarkdownComponents(
         <h2
           {...props}
           id={id}
-          className="mt-12 scroll-mt-32 text-2xl font-semibold leading-tight text-(--text-heading) md:text-3xl"
+          className="mt-14 scroll-mt-32 border-t border-(--color-border) pt-6 font-[var(--font-heading)] text-3xl font-medium leading-tight tracking-tight text-(--text-heading) md:text-4xl"
         >
           {children}
         </h2>
@@ -75,7 +75,7 @@ function createMarkdownComponents(
         <h3
           {...props}
           id={id}
-          className="mt-8 scroll-mt-32 text-xl font-semibold leading-tight text-(--text-heading)"
+          className="mt-9 scroll-mt-32 font-[var(--font-heading)] text-2xl font-medium leading-tight text-(--text-heading)"
         >
           {children}
         </h3>
@@ -84,7 +84,7 @@ function createMarkdownComponents(
     p: ({ children, ...props }) => (
       <p
         {...props}
-        className="my-6 text-base leading-8 text-(--text-medium-emphasis) md:text-lg md:leading-8"
+        className="my-7 text-base leading-8 text-(--text-medium-emphasis) md:text-[1.125rem] md:leading-[1.9]"
       >
         {children}
       </p>
@@ -100,7 +100,7 @@ function createMarkdownComponents(
     blockquote: ({ children, ...props }) => (
       <blockquote
         {...props}
-        className="my-8 border-l-2 border-(--color-border-strong) pl-5 text-lg italic text-(--text-medium-emphasis)"
+        className="my-10 border-l-2 border-(--color-border-strong) bg-(--color-surface) px-6 py-5 font-[var(--font-heading)] text-xl italic leading-relaxed text-(--text-high-emphasis) md:px-8 md:text-2xl"
       >
         {children}
       </blockquote>
@@ -108,7 +108,7 @@ function createMarkdownComponents(
     ul: ({ children, ...props }) => (
       <ul
         {...props}
-        className="my-6 list-disc space-y-2 pl-6 text-base leading-8 text-(--text-medium-emphasis) md:text-lg"
+        className="my-7 list-disc space-y-3 pl-6 text-base leading-8 text-(--text-medium-emphasis) marker:text-(--text-high-emphasis) md:text-lg"
       >
         {children}
       </ul>
@@ -116,7 +116,7 @@ function createMarkdownComponents(
     ol: ({ children, ...props }) => (
       <ol
         {...props}
-        className="my-6 list-decimal space-y-2 pl-6 text-base leading-8 text-(--text-medium-emphasis) md:text-lg"
+        className="my-7 list-decimal space-y-3 pl-6 text-base leading-8 text-(--text-medium-emphasis) marker:font-semibold marker:text-(--text-high-emphasis) md:text-lg"
       >
         {children}
       </ol>
@@ -132,7 +132,7 @@ function createMarkdownComponents(
     pre: ({ children, ...props }) => (
       <pre
         {...props}
-        className="my-8 max-w-full overflow-x-auto border border-(--color-border) bg-(--color-surface) p-5 text-sm leading-7"
+        className="my-8 max-w-full overflow-x-auto border border-(--color-border) bg-(--color-surface) p-5 font-mono text-sm leading-7"
       >
         {children}
       </pre>
@@ -141,7 +141,7 @@ function createMarkdownComponents(
       <div className="my-8 max-w-full overflow-x-auto">
         <table
           {...props}
-          className="w-full border-collapse text-left text-sm text-(--text-medium-emphasis)"
+          className="w-full border-collapse text-left text-sm leading-6 text-(--text-medium-emphasis)"
         >
           {children}
         </table>
@@ -180,18 +180,20 @@ export default function BlogArticleBody({
   return (
     <div
       data-toc-boundary
-      className="grid gap-12 md:relative md:grid-cols-[minmax(0,1fr)_15rem] md:gap-16"
+      className="grid gap-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12"
     >
-      <div className="min-w-0 max-w-[72ch]">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeSanitize]}
-          components={components}
-        >
-          {content}
-        </ReactMarkdown>
+      <div className="order-last min-w-0 md:order-2">
+        <div className="min-w-0 max-w-[72ch]">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeSanitize]}
+            components={components}
+          >
+            {content}
+          </ReactMarkdown>
+        </div>
       </div>
-      <div className="order-first md:order-last">
+      <div className="order-first md:order-1">
         <BlogTableOfContents headings={headings} />
       </div>
     </div>
