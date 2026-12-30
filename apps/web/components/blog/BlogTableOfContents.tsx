@@ -118,14 +118,20 @@ export default function BlogTableOfContents({
             On this page
           </p>
           <ol className="space-y-1">
-            {headings.map((heading) => {
-              const numberedHeading =
-                heading.level === 2
-                  ? heading.title.match(/^(\d+)[.)]\s+/)
-                  : null;
-              const title = numberedHeading
-                ? heading.title.replace(/^\d+[.)]\s+/, "")
-                : heading.title;
+              {headings.map((heading, index) => {
+                const sectionNumber =
+                  heading.level === 2
+                    ? headings
+                        .slice(0, index + 1)
+                        .filter((item) => item.level === 2).length
+                    : null;
+                const numberedHeading =
+                  heading.level === 2
+                    ? heading.title.match(/^(\d+)[.)]\s+/)
+                    : null;
+                const title = numberedHeading
+                  ? heading.title.replace(/^\d+[.)]\s+/, "")
+                  : heading.title;
               const active = activeId === heading.id;
 
               return (
@@ -140,9 +146,9 @@ export default function BlogTableOfContents({
                         : "text-(--text-muted) hover:text-(--text-high-emphasis)"
                     }`}
                   >
-                    {numberedHeading ? (
+                    {sectionNumber !== null ? (
                       <span className="mt-0.5 font-mono text-[0.65rem] text-sky-300">
-                        {numberedHeading[1]?.padStart(2, "0")}
+                        {String(sectionNumber).padStart(2, "0")}
                       </span>
                     ) : (
                       <span aria-hidden="true" />
