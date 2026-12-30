@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { BlogHeading } from "@/lib/blog-content";
 
@@ -12,6 +12,31 @@ export default function BlogTableOfContents({
 }) {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [sticky, setSticky] = useState(false);
+  const tocRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const toc = tocRef.current;
+
+    if (!toc) {
+      return;
+    }
+
+    const updateStickyState = () => {
+      const bounds = toc.getBoundingClientRect();
+      setSticky(bounds.top <= 96);
+    };
+
+    updateStickyState();
+
+    window.addEventListener("scroll", updateStickyState, { passive: true });
+    window.addEventListener("resize", updateStickyState);
+
+    return () => {
+      window.removeEventListener("scroll", updateStickyState);
+      window.removeEventListener("resize", updateStickyState);
+    };
+  }, []);
 
   useEffect(() => {
     const sections = headings
@@ -48,7 +73,10 @@ export default function BlogTableOfContents({
   }
 
   return (
-    <aside className="w-full md:self-stretch md:pr-6">
+    <aside
+      ref={tocRef}
+      className="relative w-full md:min-h-0 md:self-stretch md:pr-6"
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -60,51 +88,59 @@ export default function BlogTableOfContents({
         <span aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
 
-      <nav
-        id="blog-table-of-contents"
-        aria-label="Table of contents"
-        className={`${open ? "block" : "hidden"} py-4 md:block md:py-0`}
+      <div
+        className={`transition-[transform,border-color,background-color,box-shadow,opacity] duration-300 ease-out ${
+          sticky
+            ? "md:sticky md:top-24 md:z-40 md:rounded-2xl md:border md:border-(--color-border) md:bg-(--color-background)/95 md:p-5 md:shadow-lg md:backdrop-blur-xl"
+            : "md:relative md:rounded-none md:border md:border-transparent md:bg-transparent md:p-0"
+        }`}
       >
-        <p className="mb-4 hidden text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-(--text-muted) md:block">
-          On this page
-        </p>
-        <ol className="space-y-1">
-          {headings.map((heading) => {
-            const numberedHeading =
-              heading.level === 2
-                ? heading.title.match(/^(\d+)[.)]\s+/)
-                : null;
-            const title = numberedHeading
-              ? heading.title.replace(/^\d+[.)]\s+/, "")
-              : heading.title;
-            const active = activeId === heading.id;
+        <nav
+          id="blog-table-of-contents"
+          aria-label="Table of contents"
+          className={`${open ? "block" : "hidden"} py-4 md:block md:py-0`}
+        >
+          <p className="mb-4 hidden text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-(--text-muted) md:block">
+            On this page
+          </p>
+          <ol className="space-y-1">
+            {headings.map((heading) => {
+              const numberedHeading =
+                heading.level === 2
+                  ? heading.title.match(/^(\d+)[.)]\s+/)
+                  : null;
+              const title = numberedHeading
+                ? heading.title.replace(/^\d+[.)]\s+/, "")
+                : heading.title;
+              const active = activeId === heading.id;
 
-            return (
-              <li key={heading.id}>
-                <Link
-                  href={`#${heading.id}`}
-                  aria-current={active ? "location" : undefined}
-                  onClick={() => setOpen(false)}
-                  className={`group grid min-h-10 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 py-2 text-sm transition-colors md:min-h-0 ${
-                    active
-                      ? "font-semibold text-(--text-high-emphasis)"
-                      : "text-(--text-muted) hover:text-(--text-high-emphasis)"
-                  }`}
-                >
-                  {numberedHeading ? (
-                    <span className="mt-0.5 font-mono text-[0.65rem] text-sky-300">
-                      {numberedHeading[1]?.padStart(2, "0")}
-                    </span>
-                  ) : (
-                    <span aria-hidden="true" />
-                  )}
-                  <span className="leading-5">{title}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+              return (
+                <li key={heading.id}>
+                  <Link
+                    href={`#${heading.id}`}
+                    aria-current={active ? "location" : undefined}
+                    onClick={() => setOpen(false)}
+                    className={`group grid min-h-10 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 py-2 text-sm transition-colors md:min-h-0 ${
+                      active
+                        ? "font-semibold text-(--text-high-emphasis)"
+                        : "text-(--text-muted) hover:text-(--text-high-emphasis)"
+                    }`}
+                  >
+                    {numberedHeading ? (
+                      <span className="mt-0.5 font-mono text-[0.65rem] text-sky-300">
+                        {numberedHeading[1]?.padStart(2, "0")}
+                      </span>
+                    ) : (
+                      <span aria-hidden="true" />
+                    )}
+                    <span className="leading-5">{title}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      </div>
     </aside>
   );
 }
