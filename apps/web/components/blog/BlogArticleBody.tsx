@@ -97,6 +97,16 @@ function createMarkdownComponents(
         {children}
       </a>
     ),
+    strong: ({ children, ...props }) => (
+      <strong {...props} className="font-semibold text-sky-300">
+        {children}
+      </strong>
+    ),
+    em: ({ children, ...props }) => (
+      <em {...props} className="text-amber-200">
+        {children}
+      </em>
+    ),
     blockquote: ({ children, ...props }) => (
       <blockquote
         {...props}

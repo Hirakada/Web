@@ -55,9 +55,9 @@ export default function FeaturedProjectCarousel({
       role="region"
       aria-roledescription="carousel"
       aria-label="Featured projects"
-      className="mt-12 w-full"
+      className="mt-8 w-full"
     >
-      <div className="grid w-full [perspective:1200px]">
+      <div className="grid w-full [perspective:1400px]">
         {slides.map((project, index) => {
           const status =
             PROJECT_STATUS_META[project.status];
@@ -70,11 +70,11 @@ export default function FeaturedProjectCarousel({
               key={project.id}
               initial={false}
               animate={{
-                x: `${offset * 78}%`,
-                y: distance * 8,
-                rotateY: offset * -28,
-                scale: isActive ? 1 : distance === 1 ? 0.88 : 0.74,
-                opacity: isActive ? 1 : distance === 1 ? 0.76 : 0.42,
+                x: `${offset * 76}%`,
+                y: distance * 6,
+                rotateY: offset * -18,
+                scale: isActive ? 1 : distance === 1 ? 0.9 : 0.78,
+                opacity: isActive ? 1 : distance === 1 ? 0.72 : 0.32,
               }}
               transition={
                 shouldReduceMotion
@@ -104,8 +104,8 @@ export default function FeaturedProjectCarousel({
                 col-start-1
                 row-start-1
                 mx-auto
-                w-[min(86vw,34rem)]
-                md:w-[min(48vw,38rem)]
+                w-[min(84vw,30rem)]
+                md:w-[min(42vw,32rem)]
               "
             >
               <Link
@@ -114,7 +114,7 @@ export default function FeaturedProjectCarousel({
                 className="
                   block
                   h-full
-                  rounded-3xl
+                  rounded-2xl
                   focus-visible:outline-none
                   focus-visible:ring-2
                   focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]
@@ -132,18 +132,19 @@ export default function FeaturedProjectCarousel({
                       loading="lazy"
                       decoding="async"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="h-40 object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-44"
                     />
                   ) : (
                     <div
                       role="img"
                       aria-label={`${project.title} preview unavailable`}
-                      className="flex h-50 w-full shrink-0 items-center justify-center border-b border-(--color-border) bg-(--color-surface) text-sm text-(--text-medium-emphasis)"
+                      className="flex h-40 w-full shrink-0 items-center justify-center border-b border-(--color-border) bg-(--color-surface) text-sm text-(--text-medium-emphasis) sm:h-44"
                     >
                       Preview unavailable
                     </div>
                   )}
 
-                  <CardContent className="justify-start">
+                  <CardContent className="justify-start gap-3 p-4 sm:p-5">
                     <BulletTag
                       variant={status.variant}
                       animated={status.animated}
@@ -151,7 +152,7 @@ export default function FeaturedProjectCarousel({
                       {project.status}
                     </BulletTag>
 
-                    <CardTitle className="min-h-[2.5em] line-clamp-2">
+                    <CardTitle className="line-clamp-2 min-h-[2.4em] text-lg font-semibold leading-snug tracking-tight sm:text-xl">
                       {project.title}
                     </CardTitle>
 
@@ -162,12 +163,12 @@ export default function FeaturedProjectCarousel({
                           : undefined
                       }
                       aria-hidden={project.categories.length === 0}
-                      className="mt-3 flex min-h-14 content-start flex-wrap gap-2"
+                      className="flex min-h-8 content-start flex-wrap gap-1.5"
                     >
                       {project.categories.map((category) => (
                         <span
                           key={category}
-                          className="rounded-full border border-(--color-border) px-2.5 py-1 text-xs text-(--text-medium-emphasis)"
+                          className="rounded-full border border-(--color-border) px-2.5 py-1 text-[0.68rem] text-(--text-medium-emphasis)"
                         >
                           {category}
                         </span>
@@ -192,87 +193,32 @@ export default function FeaturedProjectCarousel({
       </div>
 
       {slides.length > 1 && (
-        <div className="mx-auto mt-5 flex w-full items-center justify-center gap-5">
+        <div className="mx-auto mt-4 flex w-full items-center justify-center gap-3">
           <button
             type="button"
             aria-label="Previous featured project"
             onClick={showPreviousSlide}
-            className="
-              inline-flex
-              size-12
-              items-center
-              justify-center
-              rounded-full
-              border
-              border-(--color-border)
-              bg-(--color-surface)
-              text-(--text-high-emphasis)
-              shadow-sm
-              transition-[transform,background-color,border-color,box-shadow]
-              duration-300
-              ease-out
-              hover:-translate-y-0.5
-              hover:border-[rgba(var(--color-primary-rgb),0.4)]
-              hover:bg-[rgba(var(--color-primary-rgb),0.08)]
-              hover:shadow-md
-              active:translate-y-0
-              active:scale-95
-              disabled:cursor-not-allowed
-              disabled:opacity-40
-              disabled:hover:translate-y-0
-              disabled:hover:shadow-sm
-              focus-visible:outline-none
-              focus-visible:ring-2
-              focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]
-              motion-reduce:transform-none
-              motion-reduce:transition-none
-            "
+            className="inline-flex size-10 items-center justify-center rounded-xl border border-(--color-border) bg-(--color-surface) text-(--text-high-emphasis) transition-colors hover:border-(--color-border-strong) hover:bg-(--color-primary-subtle) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]"
           >
-            <ChevronLeft
-              aria-hidden="true"
-              size={20}
-            />
+            <ChevronLeft aria-hidden="true" size={18} />
           </button>
+
+          <span
+            aria-hidden="true"
+            className="min-w-14 text-center font-mono text-xs tabular-nums text-(--text-muted)"
+          >
+            {String(activeIndex + 1).padStart(2, "0")}
+            <span className="mx-1.5 text-(--color-border-strong)">/</span>
+            {String(slides.length).padStart(2, "0")}
+          </span>
 
           <button
             type="button"
             aria-label="Next featured project"
             onClick={showNextSlide}
-            className="
-              inline-flex
-              size-12
-              items-center
-              justify-center
-              rounded-full
-              border
-              border-(--color-border)
-              bg-(--color-surface)
-              text-(--text-high-emphasis)
-              shadow-sm
-              transition-[transform,background-color,border-color,box-shadow]
-              duration-300
-              ease-out
-              hover:-translate-y-0.5
-              hover:border-[rgba(var(--color-primary-rgb),0.4)]
-              hover:bg-[rgba(var(--color-primary-rgb),0.08)]
-              hover:shadow-md
-              active:translate-y-0
-              active:scale-95
-              disabled:cursor-not-allowed
-              disabled:opacity-40
-              disabled:hover:translate-y-0
-              disabled:hover:shadow-sm
-              focus-visible:outline-none
-              focus-visible:ring-2
-              focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]
-              motion-reduce:transform-none
-              motion-reduce:transition-none
-            "
+            className="inline-flex size-10 items-center justify-center rounded-xl border border-(--color-border) bg-(--color-surface) text-(--text-high-emphasis) transition-colors hover:border-(--color-border-strong) hover:bg-(--color-primary-subtle) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]"
           >
-            <ChevronRight
-              aria-hidden="true"
-              size={20}
-            />
+            <ChevronRight aria-hidden="true" size={18} />
           </button>
         </div>
       )}
