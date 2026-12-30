@@ -86,7 +86,7 @@ function createMarkdownComponents(
     p: ({ children, ...props }) => (
       <p
         {...props}
-        className="my-7 text-base leading-8 text-(--text-medium-emphasis) md:text-[1.125rem] md:leading-[1.9]"
+        className="my-5 text-base leading-8 text-(--text-medium-emphasis) md:text-[1.125rem] md:leading-[1.9]"
       >
         {children}
       </p>
@@ -125,32 +125,43 @@ function createMarkdownComponents(
         {children}
       </ul>
     ),
-    ol: ({ children, start, ...props }) => (
-      <ol
-        {...props}
-        start={start}
-        className="my-8 grid list-none gap-3 p-0 lg:grid-cols-2"
-      >
-        {Children.map(children, (child, index) => {
-          if (!isValidElement<{ children?: ReactNode; className?: string }>(child)) {
-            return child;
-          }
+    ol: ({ children, start, ...props }) => {
+      let stepNumber = start ?? 1;
+      const steps = Children.map(children, (child) => {
+        if (!isValidElement<{ children?: ReactNode; className?: string }>(child)) {
+          return child;
+        }
 
-          return (
-            <li key={child.key ?? `ordered-step-${index}`} className="list-none">
-              <Card className="h-full flex-row items-start gap-4 p-4 hover:translate-y-0 hover:shadow-sm [&_p]:my-0">
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-(--color-primary-subtle) font-mono text-xs font-semibold text-sky-300">
-                  {String((start ?? 1) + index).padStart(2, "0")}
-                </span>
-                <div className="min-w-0 flex-1 text-sm leading-7 text-(--text-medium-emphasis) md:text-base">
-                  {child.props.children}
-                </div>
-              </Card>
-            </li>
-          );
-        })}
-      </ol>
-    ),
+        const currentStepNumber = stepNumber;
+        stepNumber += 1;
+
+        return (
+          <li
+            key={child.key ?? `ordered-step-${currentStepNumber}`}
+            className="list-none"
+          >
+            <Card className="h-full flex-row items-start gap-3 p-3 hover:translate-y-0 hover:shadow-sm [&_p]:my-0">
+              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-(--color-primary-subtle) font-mono text-xs font-semibold text-sky-300">
+                {String(currentStepNumber).padStart(2, "0")}
+              </span>
+              <div className="min-w-0 flex-1 text-sm leading-7 text-(--text-medium-emphasis) md:text-base">
+                {child.props.children}
+              </div>
+            </Card>
+          </li>
+        );
+      });
+
+      return (
+        <ol
+          {...props}
+          start={start}
+          className="my-5 grid list-none gap-2 p-0 lg:grid-cols-2"
+        >
+          {steps}
+        </ol>
+      );
+    },
     img: ({ alt, ...props }) => (
       <img
         {...props}
