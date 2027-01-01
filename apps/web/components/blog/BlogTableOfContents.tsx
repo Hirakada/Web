@@ -45,6 +45,7 @@ export default function BlogTableOfContents({
 
   useEffect(() => {
     const sections = headings
+      .filter((heading) => heading.level === 2)
       .map((heading) => document.getElementById(heading.id))
       .filter((section): section is HTMLElement => section !== null);
     const firstSection = sections[0];
@@ -109,20 +110,15 @@ export default function BlogTableOfContents({
             On this page
           </p>
           <ol className="space-y-1">
-              {headings.map((heading, index) => {
-                const sectionNumber =
-                  heading.level === 2
-                    ? headings
-                        .slice(0, index + 1)
-                        .filter((item) => item.level === 2).length
-                    : null;
+              {headings
+                .filter((heading) => heading.level === 2)
+                .map((heading, index) => {
                 const numberedHeading =
-                  heading.level === 2
-                    ? heading.title.match(/^(\d+)[.)]\s+/)
-                    : null;
+                  heading.title.match(/^(\d+)[.)]\s+/);
                 const title = numberedHeading
                   ? heading.title.replace(/^\d+[.)]\s+/, "")
                   : heading.title;
+                const sectionNumber = index + 1;
               const active = activeId === heading.id;
 
               return (
@@ -137,13 +133,9 @@ export default function BlogTableOfContents({
                         : "text-(--text-muted) hover:text-(--text-high-emphasis)"
                     }`}
                   >
-                    {sectionNumber !== null ? (
-                      <span className="mt-0.5 font-mono text-[0.65rem] text-sky-300">
-                        {String(sectionNumber).padStart(2, "0")}
-                      </span>
-                    ) : (
-                      <span aria-hidden="true" />
-                    )}
+                    <span className="mt-0.5 font-mono text-[0.65rem] text-sky-300">
+                      {String(sectionNumber).padStart(2, "0")}
+                    </span>
                     <span className="leading-5">{title}</span>
                   </Link>
                 </li>

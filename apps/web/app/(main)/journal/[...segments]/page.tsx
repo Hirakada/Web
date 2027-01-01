@@ -364,12 +364,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           )}
         </header>
 
-        {substantial && slot && (
-          <div className="mx-auto max-w-4xl">
-            <AdSenseUnit slot={slot} className="mt-8" />
-          </div>
-        )}
-
         {presentation.content.trim() && (
           <div className="mt-10 w-full md:mt-14">
             <BlogArticleActions
@@ -381,6 +375,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 title={presentation.title}
                 initialLocale={locale}
                 localizedValues={localizedValues}
+                adSlot={
+                  substantial && slot ? (
+                    <AdSenseUnit slot={slot} />
+                  ) : undefined
+                }
               />
             </BlogArticleActions>
           </div>

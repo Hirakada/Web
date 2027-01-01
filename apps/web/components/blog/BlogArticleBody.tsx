@@ -338,11 +338,13 @@ export default function BlogArticleBody({
   title,
   initialLocale,
   localizedValues,
+  adSlot,
 }: {
   content: string;
   title: string;
   initialLocale?: BlogLocale;
   localizedValues?: Record<BlogLocale, LocalizedBlogValue>;
+  adSlot?: ReactNode;
 }) {
   const locale = useBlogLocale(initialLocale ?? "en");
   const selectedContent =
@@ -355,10 +357,17 @@ export default function BlogArticleBody({
   return (
     <div
       data-toc-boundary
-      className="grid min-w-0 gap-8 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-12"
+      className={`grid min-w-0 gap-8 ${
+        adSlot
+          ? "lg:grid-cols-3"
+          : "md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+      }`}
     >
-      <div className="order-last min-w-0 md:order-2">
-        <div className="min-w-0 w-full">
+      <div className={`order-first ${adSlot ? "lg:order-1" : "md:order-1"}`}>
+        <BlogTableOfContents headings={headings} />
+      </div>
+      <div className={`order-last min-w-0 ${adSlot ? "lg:order-2" : "md:order-2"}`}>
+        <div className="min-w-0 w-full select-text">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeSanitize]}
@@ -368,9 +377,11 @@ export default function BlogArticleBody({
           </ReactMarkdown>
         </div>
       </div>
-      <div className="order-first md:order-1">
-        <BlogTableOfContents headings={headings} />
-      </div>
+      {adSlot && (
+        <aside className="order-last min-w-0 lg:order-3 lg:sticky lg:top-24 lg:h-fit">
+          {adSlot}
+        </aside>
+      )}
     </div>
   );
 }
