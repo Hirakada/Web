@@ -20,8 +20,10 @@ export function Principles({
   const principlesLengthRef = useRef(principles.length);
   const reduceMotionRef = useRef(Boolean(reduceMotion));
 
-  principlesLengthRef.current = principles.length;
-  reduceMotionRef.current = Boolean(reduceMotion);
+  useEffect(() => {
+    principlesLengthRef.current = principles.length;
+    reduceMotionRef.current = Boolean(reduceMotion);
+  });
 
   useEffect(() => {
     const interval = window.setInterval(() => {
