@@ -10,7 +10,7 @@ export async function getCachedProjectCards(
 ) {
   return unstable_cache(
     () => getProjectCards(supabase),
-    ["project-cards", "v8"],
+    ["project-cards", "v9"],
     {
       tags: ["projects"],
       revalidate: FIVE_MINUTES,

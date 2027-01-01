@@ -32,9 +32,7 @@ function resolveProjectMediaUrl(
     process.env.HIRAKADA_SUPABASE_STORAGE_BUCKET?.trim();
 
   if (!bucketName) {
-    throw new Error(
-      `Cannot resolve relative project media paths: ${PROJECT_MEDIA_BUCKET_ENV} is not configured.`
-    );
+    return "";
   }
 
   const { data } = supabase.storage

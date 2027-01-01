@@ -172,3 +172,14 @@
 .animate-live-pulse {
   animation: live-pulse 1.6s ease-in-out infinite;
 }
+
+@keyframes principles-gradient {
+  0%,
+  100% {
+    background-position: 0 0, 0 0, 0% 20%, 100% 80%;
+  }
+
+  50% {
+    background-position: 24px 24px, 24px 24px, 100% 80%, 0% 20%;
+  }
+}

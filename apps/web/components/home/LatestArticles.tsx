@@ -11,7 +11,7 @@ export default function LatestArticles({ posts }: { posts: BlogPost[] }) {
   return (
     <section className="px-(--global-padding-x) py-(--section-padding-y)">
       <div className="mx-auto w-full">
-        <div className="flex flex-wrap items-end justify-between gap-5 border-t border-(--color-border) pt-6">
+        <div className="flex flex-wrap items-end justify-between gap-5 pt-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--text-muted)">
               From the journal
