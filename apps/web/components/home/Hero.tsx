@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Typed from "typed.js";
 import { Icon } from "@iconify/react";
@@ -124,7 +125,6 @@ export default function Hero() {
         justify-center
         overflow-hidden
         px-(--global-padding-x)
-        text-center
       "
       style={{
         height: `calc(100dvh - ${HEADER_HEIGHT})`,
@@ -164,92 +164,67 @@ export default function Hero() {
 
       <div
         className="
-          transition-all
-          duration-700
-          ease-[cubic-bezier(0.47,0,0.23,1.38)]
-        "
-      >
-
-        <h2
-          className="
-            greeting
-          "
-        >
-          Working across
-        </h2>
-
-
-        <h1
-          className="
-            role
-            min-h-[clamp(1.75rem,4.5vw,2.5rem)]
-            text-center
-          "
-        >
-
-          <span
-            ref={roleRef}
-            aria-label="Digital Marketing, Creative Content, UI/UX Design, Frontend Development"
-            className="
-              auto-type
-
-              inline-block
-
-              min-w-[clamp(min-content,60vw,max-content)]
-
-              max-w-full
-
-              whitespace-normal
-
-              wrap-break-word
-
-              opacity-100
-            "
-          >
-            Digital Marketing
-          </span>
-
-        </h1>
-
-      </div>
-
-      <div
-        className="
-          mt-4
-          transition-all
-          duration-700
-          delay-300
-          ease-[cubic-bezier(0.47,0,0.23,1.38)]
-        "
-      >
-
-      <SocialButtonGroup
-        className="
-          social-list
-          mx-auto
-          flex
-          w-fit
+          relative
+          z-10
+          grid
+          w-full
+          max-w-(--container-width)
           items-center
-          justify-center
-          gap-4.5
+          md:grid-cols-[1.08fr_0.92fr]
+          transition-all
+          duration-700
+          ease-[cubic-bezier(0.47,0,0.23,1.38)]
         "
       >
-        {socialLinks.map((social) => (
-          <SocialButton
-            key={social.label}
-            href={social.href}
-            label={social.label}
-            icon={
-              <Icon
-                icon={social.icon}
-                width="24"
-                height="24"
+        <div className="relative z-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
+            Working across
+          </p>
+          <h1 className="mt-4 max-w-3xl font-[var(--font-heading)] text-5xl font-medium leading-[0.92] tracking-[-0.055em] text-(--text-heading) sm:text-6xl md:text-8xl">
+            <span
+              ref={roleRef}
+              aria-label="Digital Marketing, Creative Content, UI/UX Design, Frontend Development"
+              className="auto-type inline-block max-w-full"
+            >
+              Digital Marketing
+            </span>
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-7 text-(--text-medium-emphasis)">
+            Building thoughtful digital experiences across marketing, content,
+            interface design, and frontend development.
+          </p>
+          <SocialButtonGroup
+            className="mt-8 flex w-fit items-center gap-4.5"
+          >
+            {socialLinks.map((social) => (
+              <SocialButton
+                key={social.label}
+                href={social.href}
+                label={social.label}
+                icon={
+                  <Icon
+                    icon={social.icon}
+                    width="24"
+                    height="24"
+                  />
+                }
               />
-            }
-          />
-        ))}
-      </SocialButtonGroup>
+            ))}
+          </SocialButtonGroup>
+        </div>
 
+        <div className="relative hidden min-h-[34rem] items-end justify-center md:flex">
+          <div className="absolute inset-x-10 bottom-0 top-10 rounded-(--radius-2xl) border border-(--color-border-subtle) bg-(--color-surface-elevated) shadow-(--shadow-lg)" />
+          <Image
+            src="/img/profile.webp"
+            alt="Hizkya Raka Priananda"
+            width={768}
+            height={1024}
+            priority
+            sizes="(min-width: 768px) 42vw, 100vw"
+            className="relative z-10 h-full max-h-[34rem] w-auto object-contain object-bottom"
+          />
+        </div>
       </div>
 
 

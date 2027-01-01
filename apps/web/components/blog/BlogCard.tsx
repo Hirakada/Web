@@ -13,9 +13,9 @@ export default function BlogCard({
     "content" in post ? getReadingMinutes(post.content) : null;
 
   return (
-    <article className="group border-t border-(--color-border) pt-5">
+    <article className="group rounded-(--radius-card) border border-(--color-border-subtle) bg-(--color-surface) shadow-(--shadow-base) transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-(--color-border-strong) hover:shadow-(--shadow-lg)">
       <Link href={`/journal/en/${post.slug}`} className="block">
-        <div className="relative mb-5 aspect-[16/10] overflow-hidden bg-(--color-surface)">
+        <div className="relative mb-5 aspect-[16/10] overflow-hidden rounded-t-(--radius-card) bg-(--color-surface-elevated)">
           {post.cover_image ? (
             <Image
               src={post.cover_image}

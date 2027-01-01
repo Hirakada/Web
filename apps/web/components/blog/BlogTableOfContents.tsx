@@ -96,8 +96,8 @@ export default function BlogTableOfContents({
       <div
         className={`md:p-5 md:z-40 transition-[border-color,background-color,box-shadow,opacity] duration-300 ease-out ${
           sticky
-            ? "md:rounded-2xl md:border md:border-sky-300/35 md:bg-(--color-surface)/95 md:shadow-[0_16px_45px_rgba(2,132,199,0.16)] md:backdrop-blur-xl"
-            : "md:rounded-2xl md:border md:border-transparent md:bg-transparent"
+            ? "md:rounded-(--radius-card) md:border md:border-(--color-border-strong) md:bg-(--color-surface)/95 md:shadow-(--shadow-lg) md:backdrop-blur-xl"
+            : "md:rounded-(--radius-card) md:border md:border-(--color-border-subtle) md:bg-(--color-surface)/70 md:shadow-(--shadow-base)"
         }`}
       >
         <nav

@@ -10,11 +10,11 @@ export default function BlogFeaturedArticle({
   post: BlogPost;
 }) {
   return (
-    <article className="grid gap-8 border-y border-(--color-border) py-7 md:grid-cols-[1.08fr_0.92fr] md:items-center md:gap-12 md:py-10">
+    <article className="grid gap-8 rounded-(--radius-2xl) border border-(--color-border-subtle) bg-(--color-surface) py-7 shadow-(--shadow-base) transition-[box-shadow,border-color] duration-300 hover:border-(--color-border-strong) hover:shadow-(--shadow-lg) md:grid-cols-[1.08fr_0.92fr] md:items-center md:gap-12 md:py-10">
       <Link
         href={`/journal/en/${post.slug}`}
         aria-label={`Read ${post.title}`}
-        className="group relative block aspect-[16/10] overflow-hidden bg-(--color-surface) md:aspect-[1.35]"
+        className="group relative block aspect-[16/10] overflow-hidden rounded-(--radius-card) bg-(--color-surface-elevated) md:aspect-[1.35]"
       >
         {post.cover_image ? (
           <Image

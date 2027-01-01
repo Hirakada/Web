@@ -28,8 +28,15 @@ export default function LatestArticles({ posts }: { posts: BlogPost[] }) {
           </Link>
         </div>
         <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
-            <BlogCard key={post.id} post={post} />
+          {posts.map((post, index) => (
+            <div
+              key={post.id}
+              className={`rounded-(--radius-card) border border-(--color-border-subtle) bg-(--color-surface) p-5 shadow-(--shadow-base) transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-(--color-border-strong) hover:shadow-(--shadow-lg) [&>article]:border-0 [&>article]:pt-0 ${
+                index === 0 ? "sm:col-span-2 lg:row-span-2" : ""
+              }`}
+            >
+              <BlogCard post={post} />
+            </div>
           ))}
         </div>
       </div>
