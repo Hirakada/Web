@@ -23,17 +23,17 @@ export default function Card({
         "bg-(--color-surface)",
 
         // Border
-        "border border-(--color-border)",
+        "border border-(--color-border-subtle)",
 
         // Shadow
-        "shadow-sm",
+        "shadow-(--shadow-base)",
 
         // Animation
-        "transition-all duration-300 ease-out",
+        "transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out",
 
         // Hover
         "hover:-translate-y-1",
-        "hover:shadow-lg",
+        "hover:shadow-(--shadow-lg)",
         "hover:border-(--color-border-strong)",
 
         // Accessibility

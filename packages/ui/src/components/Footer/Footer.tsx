@@ -46,6 +46,7 @@ export default function Footer({
           duration: 0.6,
           ease: [0.22, 1, 0.36, 1],
         }}
+        className="border-t border-(--color-border-subtle) bg-(--color-surface)"
       >
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-8 px-(--global-padding-x) py-10">
         {navigation.length > 0 && (

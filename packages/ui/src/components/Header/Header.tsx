@@ -60,10 +60,10 @@ export default function Header({
       className={cn(
         "top-0 z-50 w-full",
         sticky ? "sticky" : "relative",
-        "bg-(--color-background)/80",
+        "bg-(--color-background)/85",
         "backdrop-blur-xl",
         bordered &&
-          "border-b border-[rgba(var(--color-secondary-rgb),0.12)]",
+          "border-b border-(--color-border-subtle)",
         className,
       )}
     >
