@@ -9,7 +9,6 @@ import {
   Hero,
   Skills,
   FeaturedProject,
-  About,
 } from "@/components/home";
 import { principles } from "./journey/data/principles";
 import { Principles } from "@/components/home/Principles";
@@ -40,8 +39,6 @@ export default async function HomePage() {
       <Skills
         attributes={attributes}
       />
-
-      <About/>
 
       <FeaturedProject
         projects={projects}

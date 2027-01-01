@@ -10,7 +10,7 @@ export default function LatestArticles({ posts }: { posts: BlogPost[] }) {
 
   return (
     <section className="px-(--global-padding-x) py-(--section-padding-y)">
-      <div className="mx-auto w-full max-w-7xl">
+      <div className="mx-auto w-full">
         <div className="flex flex-wrap items-end justify-between gap-5 border-t border-(--color-border) pt-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--text-muted)">
@@ -29,14 +29,13 @@ export default function LatestArticles({ posts }: { posts: BlogPost[] }) {
         </div>
         <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post, index) => (
-            <div
+            <BlogCard
               key={post.id}
-              className={`rounded-(--radius-card) border border-(--color-border-subtle) bg-(--color-surface) p-5 shadow-(--shadow-base) transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-(--color-border-strong) hover:shadow-(--shadow-lg) [&>article]:border-0 [&>article]:pt-0 ${
+              post={post}
+              className={
                 index === 0 ? "sm:col-span-2 lg:row-span-2" : ""
-              }`}
-            >
-              <BlogCard post={post} />
-            </div>
+              }
+            />
           ))}
         </div>
       </div>

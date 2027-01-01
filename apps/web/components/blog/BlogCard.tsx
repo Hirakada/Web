@@ -6,14 +6,16 @@ import { formatBlogDate, getReadingMinutes } from "@/lib/blog-content";
 
 export default function BlogCard({
   post,
+  className = "",
 }: {
   post: BlogPost | BlogPostSummary;
+  className?: string;
 }) {
   const readingMinutes =
     "content" in post ? getReadingMinutes(post.content) : null;
 
   return (
-    <article className="group rounded-(--radius-card) border border-(--color-border-subtle) bg-(--color-surface) shadow-(--shadow-base) transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-(--color-border-strong) hover:shadow-(--shadow-lg)">
+    <article className={`group ${className}`}>
       <Link href={`/journal/en/${post.slug}`} className="block">
         <div className="relative mb-5 aspect-[16/10] overflow-hidden rounded-t-(--radius-card) bg-(--color-surface-elevated)">
           {post.cover_image ? (
