@@ -2,8 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import Typed from "typed.js";
+import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
 import { socialLinks } from "@hirakada/config";
 
@@ -20,7 +19,6 @@ const LaserFlow = dynamic(
 );
 
 export default function Hero() {
-  const roleRef = useRef<HTMLSpanElement>(null);
   const [shouldLoadLaser, setShouldLoadLaser] = useState(false);
 
   useEffect(() => {
@@ -66,53 +64,6 @@ export default function Hero() {
       desktopQuery.removeEventListener("change", updateLaserLoad);
     };
   }, []);
-
-  useEffect(() => {
-    const element = roleRef.current;
-    if (!element) return;
-
-    const shouldReduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (shouldReduceMotion) {
-      element.textContent = "Digital Marketing";
-      return;
-    }
-
-    let typed: Typed | null = null;
-    const startTyping = () => {
-      typed = new Typed(element, {
-        strings: [
-          "Digital Marketing",
-          "Creative Content",
-          "UI/UX Design",
-          "Frontend Development",
-        ],
-        typeSpeed: 80,
-        backSpeed: 50,
-        backDelay: 1000,
-        loop: true,
-        showCursor: false,
-      });
-    };
-
-    const scheduleTyping =
-      typeof window.requestIdleCallback === "function"
-        ? () => window.requestIdleCallback(startTyping)
-        : () => globalThis.setTimeout(startTyping, 150);
-
-    const idleHandle = scheduleTyping();
-
-    return () => {
-      if (typeof window.cancelIdleCallback === "function") {
-        window.cancelIdleCallback(idleHandle as number);
-      } else {
-        globalThis.clearTimeout(idleHandle as number);
-      }
-      typed?.destroy();
-    };
-  }, []);
-
-
 
   return (
     <section
@@ -170,7 +121,7 @@ export default function Hero() {
           w-full
           max-w-(--container-width)
           items-center
-          md:grid-cols-[1.08fr_0.92fr]
+          md:grid-cols-[1fr_1.35fr_1fr]
           transition-all
           duration-700
           ease-[cubic-bezier(0.47,0,0.23,1.38)]
@@ -180,22 +131,51 @@ export default function Hero() {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--text-muted)">
             Working across
           </p>
-          <h1 className="mt-4 max-w-3xl font-[var(--font-heading)] text-5xl font-medium leading-[0.92] tracking-[-0.055em] text-(--text-heading) sm:text-6xl md:text-8xl">
-            <span
-              ref={roleRef}
-              aria-label="Digital Marketing, Creative Content, UI/UX Design, Frontend Development"
-              className="auto-type inline-block max-w-full"
-            >
-              Digital Marketing
-            </span>
+          <h1 className="mt-4 max-w-3xl font-[var(--font-heading)] text-4xl font-medium leading-[0.92] tracking-[-0.055em] text-(--text-heading) sm:text-5xl">
+            Creative
+            <span className="block text-(--text-medium-emphasis)">Digital Work</span>
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-(--text-medium-emphasis)">
             Building thoughtful digital experiences across marketing, content,
             interface design, and frontend development.
           </p>
-          <SocialButtonGroup
-            className="mt-8 flex w-fit items-center gap-4.5"
-          >
+        </div>
+
+        <div className="relative flex min-h-[34rem] items-end justify-center">
+          <Image
+            src="/img/profile.webp"
+            alt="Hizkya Raka Priananda"
+            width={768}
+            height={1024}
+            priority
+            sizes="(min-width: 768px) 42vw, 100vw"
+            className="relative z-10 h-full max-h-[34rem] w-auto object-contain object-bottom"
+          />
+          <div className="absolute inset-x-0 bottom-0 z-20 text-center">
+            <p className="font-[var(--font-heading)] text-xl font-semibold tracking-tight text-(--text-heading)">
+              Hizkya Raka Priananda
+            </p>
+            <p className="text-xs uppercase tracking-[0.16em] text-(--text-muted)">
+              Digital Business & Innovation
+            </p>
+          </div>
+        </div>
+
+        <div className="relative z-10 flex flex-col items-end text-right md:flex">
+          {[
+            "Digital Marketing",
+            "Creative Content",
+            "UI/UX Design",
+            "Frontend Development",
+          ].map((role) => (
+            <p
+              key={role}
+              className="border-b border-(--color-border-subtle) font-[var(--font-heading)] text-lg font-medium text-(--text-high-emphasis)"
+            >
+              {role}
+            </p>
+          ))}
+          <SocialButtonGroup className="mt-8 flex w-fit items-center gap-4.5">
             {socialLinks.map((social) => (
               <SocialButton
                 key={social.label}
@@ -211,19 +191,6 @@ export default function Hero() {
               />
             ))}
           </SocialButtonGroup>
-        </div>
-
-        <div className="relative hidden min-h-[34rem] items-end justify-center md:flex">
-          <div className="absolute inset-x-10 bottom-0 top-10 rounded-(--radius-2xl) border border-(--color-border-subtle) bg-(--color-surface-elevated) shadow-(--shadow-lg)" />
-          <Image
-            src="/img/profile.webp"
-            alt="Hizkya Raka Priananda"
-            width={768}
-            height={1024}
-            priority
-            sizes="(min-width: 768px) 42vw, 100vw"
-            className="relative z-10 h-full max-h-[34rem] w-auto object-contain object-bottom"
-          />
         </div>
       </div>
 
