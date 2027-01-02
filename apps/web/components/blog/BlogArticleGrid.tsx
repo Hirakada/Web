@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 
 import BlogCard from "@/components/blog/BlogCard";
 import type { BlogPost } from "@/lib/blog";
@@ -32,10 +32,11 @@ export default function BlogArticleGrid({
   const [activeCategory, setActiveCategory] = useState("All articles");
   const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const deferredSearch = useDeferredValue(search);
 
   const filteredPosts = useMemo(
     () => {
-      const query = search.trim().toLocaleLowerCase();
+      const query = deferredSearch.trim().toLocaleLowerCase();
 
       return posts.filter((post) => {
         const matchesCategory =
@@ -62,7 +63,7 @@ export default function BlogArticleGrid({
           .includes(query);
       });
     },
-    [activeCategory, posts, search],
+    [activeCategory, deferredSearch, posts],
   );
 
   if (posts.length === 0) {
@@ -75,60 +76,81 @@ export default function BlogArticleGrid({
 
   return (
     <div>
-      <div className="mb-6 max-w-xl">
-        <label
-          htmlFor="journal-search"
-          className="text-sm font-medium text-(--text-high-emphasis)"
-        >
-          Search articles
-        </label>
-        <input
-          id="journal-search"
-          type="search"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setVisibleCount(PAGE_SIZE);
-          }}
-          placeholder="Search by title, excerpt, or category"
-          className="mt-2 min-h-11 w-full border border-(--color-border) bg-transparent px-3 text-sm text-(--text-high-emphasis) outline-none transition-colors placeholder:text-(--text-muted) focus-visible:border-(--color-border-strong)"
-        />
+      <div
+        className={`mb-8 grid grid-cols-1 gap-4 ${
+          categories.length > 0
+            ? "md:grid-cols-[minmax(0,1fr)_minmax(14rem,0.5fr)]"
+            : ""
+        }`}
+      >
+        <div className="flex flex-col gap-2">
+          <label
+            htmlFor="journal-search"
+            className="text-sm font-medium"
+          >
+            Search articles
+          </label>
+          <input
+            id="journal-search"
+            type="search"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setVisibleCount(PAGE_SIZE);
+            }}
+            placeholder="Search by title, description, category, or content"
+            className="min-h-12 rounded-xl border border-(--color-border) bg-(--color-surface) px-4 text-(--text-high-emphasis) outline-none transition focus-visible:ring-2 focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]"
+          />
+        </div>
+
+        {categories.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="journal-category"
+              className="text-sm font-medium"
+            >
+              Category
+            </label>
+            <select
+              id="journal-category"
+              value={activeCategory}
+              onChange={(event) => {
+                setActiveCategory(event.target.value);
+                setVisibleCount(PAGE_SIZE);
+              }}
+              className="min-h-12 rounded-xl border border-(--color-border) bg-(--color-surface) px-4 text-(--text-high-emphasis) outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]"
+            >
+              <option value="All articles">All categories</option>
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
-      {categories.length > 0 && (
-        <nav
-          aria-label="Filter articles by category"
-          className="mb-8 flex gap-2 overflow-x-auto border-b border-(--color-border) pb-4"
-        >
-          {["All articles", ...categories].map((category) => {
-            const active = activeCategory === category;
-
-            return (
-              <button
-                key={category}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setActiveCategory(category);
-                  setVisibleCount(PAGE_SIZE);
-                }}
-                className={`min-h-10 shrink-0 border px-3 text-xs font-medium transition-colors ${
-                  active
-                    ? "border-(--color-border-strong) bg-(--color-primary-subtle) text-(--text-high-emphasis)"
-                    : "border-transparent text-(--text-muted) hover:text-(--text-high-emphasis)"
-                }`}
-              >
-                {category}
-              </button>
-            );
-          })}
-        </nav>
-      )}
-
       {filteredPosts.length === 0 ? (
-        <p className="border-t border-(--color-border) py-8 text-sm text-(--text-medium-emphasis)">
-          No articles match your search and category filter.
-        </p>
+        <div
+          className="rounded-2xl border border-(--color-border) bg-(--color-surface) px-6 py-12 text-center"
+          role="status"
+        >
+          <p>No articles found.</p>
+          {(search || activeCategory !== "All articles") && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setActiveCategory("All articles");
+                setVisibleCount(PAGE_SIZE);
+              }}
+              className="mt-4 rounded-lg px-3 py-2 text-sm font-medium text-(--text-medium-emphasis) underline underline-offset-4"
+            >
+              Clear search and filters
+            </button>
+          )}
+        </div>
       ) : (
         <>
           <div className="grid grid-flow-dense gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -139,7 +161,7 @@ export default function BlogArticleGrid({
                 <BlogCard
                   key={post.id}
                   post={post}
-                  className={`h-full overflow-hidden rounded-(--radius-2xl) border border-(--color-border-subtle) bg-(--color-surface) p-5 transition-[border-color,background-color] duration-300 hover:border-(--color-border-strong) hover:bg-(--color-surface-elevated) ${spanClass}`}
+                  className={`h-full overflow-hidden rounded-(--radius-2xl) ${spanClass}`}
                 />
               );
             })}
