@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 export interface BentoSlide {
   id: string;
-  media_type: "image" | "video";
+  media_type: "image" | "video" | "gif";
   publicUrl: string;
   alt_text: string | null;
   caption: string | null;
@@ -75,7 +75,7 @@ export default function BentoMediaCard({
       <article
         className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 group dark:border-neutral-800 dark:bg-neutral-900"
       >
-        {activeSlide.media_type === "image" ? (
+        {activeSlide.media_type !== "video" ? (
           <Image
             src={activeSlide.publicUrl}
             alt={activeSlide.alt_text ?? item.title ?? "Project media"}
@@ -146,7 +146,7 @@ export default function BentoMediaCard({
             onClick={(event) => event.stopPropagation()}
             className="relative h-[85vh] w-[90vw] max-w-6xl"
           >
-            {item.slides[activeIndex]?.media_type === "image" ? (
+            {item.slides[activeIndex]?.media_type !== "video" ? (
               <Image
                 src={item.slides[activeIndex]!.publicUrl}
                 alt={

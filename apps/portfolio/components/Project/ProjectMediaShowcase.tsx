@@ -56,7 +56,9 @@ export default function ProjectMediaShowcase({
 }: ProjectMediaShowcaseProps) {
   const headings = CATEGORY_HEADINGS[getCategoryKind(project.categories)];
   const standaloneVideos = media.filter((item) => item.mediaType === "video");
-  const standaloneImages = media.filter((item) => item.mediaType === "image");
+  const standaloneImages = media.filter(
+    (item) => item.mediaType === "image" || item.mediaType === "gif"
+  );
 
   if (
     carousels.length === 0 &&

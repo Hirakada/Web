@@ -95,7 +95,7 @@ export default function MediaCarousel({
           }
         }}
       >
-        {slide.mediaType === "image" ? (
+        {slide.mediaType !== "video" ? (
           <CardImage
             src={slide.mediaUrl}
             alt={slide.altText ?? title}

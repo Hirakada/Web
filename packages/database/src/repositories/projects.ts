@@ -54,7 +54,7 @@ function resolveProjectMediaUrl(
 type ProjectMediaRow = {
   id: string;
 
-  media_type: "image" | "video";
+  media_type: "image" | "video" | "gif";
 
   media_url: string;
 
@@ -182,6 +182,7 @@ const PROJECT_CARD_SELECT = `
     alt_text,
     caption,
     order,
+    carousel_id,
     isBanner
   ),
 
@@ -223,6 +224,7 @@ const PROJECT_DETAIL_SELECT = `
     alt_text,
     caption,
     order,
+    carousel_id,
     isBanner
   ),
 
@@ -281,7 +283,8 @@ function mapImages(
     .sort((a, b) => a.order - b.order)
     .filter(
       (image) =>
-        image.media_type === "image" &&
+        (image.media_type === "image" ||
+          image.media_type === "gif") &&
         typeof image.media_url === "string" &&
         image.media_url.trim().length > 0
     )
@@ -316,10 +319,10 @@ function mapMedia(
     .filter(
       (media) =>
         (media.media_type === "image" ||
-          media.media_type === "video") &&
+          media.media_type === "video" ||
+          media.media_type === "gif") &&
         typeof media.media_url === "string" &&
         media.media_url.trim().length > 0 &&
-        media.isBanner !== true &&
         media.carousel_id == null
     )
     .map((media) => ({
@@ -348,10 +351,10 @@ function mapCarouselMedia(
     .filter(
       (media) =>
         (media.media_type === "image" ||
-          media.media_type === "video") &&
+          media.media_type === "video" ||
+          media.media_type === "gif") &&
         typeof media.media_url === "string" &&
-        media.media_url.trim().length > 0 &&
-        media.isBanner !== true
+        media.media_url.trim().length > 0
     )
     .map((media) => ({
       id: media.id,
