@@ -13,7 +13,7 @@ import {
 import ProjectActions from "./ProjectActions";
 import ProjectContributors from "./ProjectContributors";
 import ProjectExperienceReference from "./ProjectExperienceReference";
-import ProjectMediaShowcase from "./ProjectMediaShowcase";
+import ProjectBentoGallery from "./ProjectBentoGallery";
 
 export interface ProjectContentProps {
   project: Project;
@@ -160,8 +160,7 @@ export default function ProjectContent({
         </div>
       )}
 
-      <ProjectMediaShowcase
-        project={project}
+      <ProjectBentoGallery
         media={project.media}
         carousels={project.carousels}
       />
