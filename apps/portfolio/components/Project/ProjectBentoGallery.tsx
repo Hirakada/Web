@@ -59,18 +59,35 @@ export default function ProjectBentoGallery({
   return (
     <section
       aria-label="Project media gallery"
-      className="grid w-full grid-cols-1 gap-4 grid-flow-dense auto-rows-[260px] sm:grid-cols-2 lg:grid-cols-3 md:auto-rows-[300px]"
+      className="grid w-full grid-cols-1 gap-4 grid-flow-row auto-rows-[260px] sm:grid-cols-2 md:auto-rows-[300px] lg:grid-cols-3"
     >
       {items.map((item, index) => {
         const isVideo =
           item.slides[0]?.media_type === "video";
+        const isLarge =
+          item.kind === "carousel" || isVideo;
+        const largeIndex = items
+          .slice(0, index)
+          .filter(
+            (candidate) =>
+              candidate.kind === "carousel" ||
+              candidate.slides[0]?.media_type === "video"
+          ).length;
+        const largePlacement = isLarge
+          ? largeIndex % 2 === 0
+            ? "sm:col-start-1 lg:col-start-1"
+            : "sm:col-start-2 lg:col-start-3"
+          : "";
         const spans =
-          item.kind === "carousel" || isVideo
+          isLarge
             ? "col-span-1 row-span-2"
             : "col-span-1 row-span-1";
 
         return (
-          <div key={item.id} className={`h-full min-h-0 ${spans}`}>
+          <div
+            key={item.id}
+            className={`h-full min-h-0 ${spans} ${largePlacement}`}
+          >
             <BentoMediaCard item={item} index={index} />
           </div>
         );

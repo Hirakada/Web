@@ -139,7 +139,7 @@ export default function BentoMediaCard({
           aria-modal="true"
           aria-label="Media preview"
           onClick={() => setPreviewOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black p-4"
         >
           <button
             type="button"
@@ -151,7 +151,7 @@ export default function BentoMediaCard({
           </button>
           <div
             onClick={(event) => event.stopPropagation()}
-            className="relative h-[85vh] w-[90vw] max-w-6xl"
+            className="relative max-h-[85vh] max-w-[90vw] overflow-hidden bg-neutral-950"
           >
             {item.slides[activeIndex]?.media_type !== "video" ? (
               <Image
@@ -161,10 +161,11 @@ export default function BentoMediaCard({
                   item.title ??
                   "Project media"
                 }
-                fill
+                width={1600}
+                height={1600}
                 sizes="90vw"
                 unoptimized
-                className="object-contain"
+                className="block h-auto max-h-[85vh] w-auto max-w-[90vw] object-contain"
               />
             ) : (
               <video
@@ -177,7 +178,7 @@ export default function BentoMediaCard({
                   item.title ??
                   "Project video"
                 }
-                className="h-full w-full object-contain"
+                className="block h-auto max-h-[85vh] w-auto max-w-[90vw] object-contain"
               />
             )}
 
