@@ -70,7 +70,7 @@ export default function ProjectBentoGallery({
             : "col-span-1 row-span-1";
 
         return (
-          <div key={item.id} className={spans}>
+          <div key={item.id} className={`h-full min-h-0 ${spans}`}>
             <BentoMediaCard item={item} index={index} />
           </div>
         );
