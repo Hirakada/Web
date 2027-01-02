@@ -131,14 +131,14 @@ export default function BlogArticleGrid({
         </p>
       ) : (
         <>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredPosts.slice(0, visibleCount).map((post, index) => {
               const spanClass =
                 index === 0
-                  ? "lg:col-span-7"
+                  ? "lg:col-span-2"
                   : index === 1
-                    ? "lg:col-span-5"
-                    : "lg:col-span-4";
+                    ? "lg:col-span-1"
+                    : "lg:col-span-1";
 
               return (
                 <BlogCard

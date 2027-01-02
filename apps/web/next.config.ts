@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "**",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "media.licdn.com",
         pathname: "/**",
       },
