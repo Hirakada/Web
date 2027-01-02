@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import BlogArticleGrid from "@/components/blog/BlogArticleGrid";
-import BlogFeaturedArticle from "@/components/blog/BlogFeaturedArticle";
 import { getPublishedPosts } from "@/lib/blog";
 
 export const revalidate = 60;
@@ -39,8 +38,6 @@ export default async function BlogPage() {
     );
   }
 
-  const featuredPost = posts[0];
-
   return (
     <section className="w-full px-(--global-padding-x) py-(--section-padding-y)">
       <div className="w-full">
@@ -52,40 +49,14 @@ export default async function BlogPage() {
           </p>
         </header>
 
-        {!featuredPost ? (
+        {posts.length === 0 ? (
           <p className="mt-8 border-t border-(--color-border) py-8 text-sm text-(--text-medium-emphasis)">
             There are no published articles yet.
           </p>
         ) : (
-          <>
-            <div className="mt-8">
-              <BlogFeaturedArticle post={featuredPost} />
-            </div>
-
-            <section
-              aria-labelledby="latest-articles-heading"
-              className="mt-14 border-t border-(--color-border) pt-8 md:mt-20"
-            >
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--text-muted)">
-                    The archive
-                  </p>
-                  <h2
-                    id="latest-articles-heading"
-                    className="mt-2 text-2xl font-semibold text-(--text-heading) md:text-3xl"
-                  >
-                    More articles
-                  </h2>
-                </div>
-                <p className="text-sm text-(--text-muted)">
-                  {posts.length - 1}{" "}
-                  {posts.length === 2 ? "article" : "articles"}
-                </p>
-              </div>
-              <BlogArticleGrid posts={posts.slice(1)} />
-            </section>
-          </>
+          <div className="mt-8">
+            <BlogArticleGrid posts={posts} />
+          </div>
         )}
       </div>
     </section>

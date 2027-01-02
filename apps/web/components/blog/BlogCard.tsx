@@ -16,8 +16,8 @@ export default function BlogCard({
 
   return (
     <article className={`group ${className}`}>
-      <Link href={`/journal/en/${post.slug}`} className="block">
-        <div className="relative mb-5 aspect-[16/10] overflow-hidden rounded-t-(--radius-card) bg-(--color-surface-elevated)">
+      <Link href={`/journal/en/${post.slug}`} className="block h-full">
+        <div className="relative aspect-[16/10] overflow-hidden rounded-t-(--radius-card) bg-(--color-surface-elevated)">
           {post.cover_image ? (
             <Image
               src={post.cover_image}
@@ -36,9 +36,22 @@ export default function BlogCard({
               </span>
             </div>
           )}
+
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10" />
+          <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+            <h2 className="text-xl font-semibold leading-snug drop-shadow-sm md:text-2xl">
+              {post.title}
+            </h2>
+            <div className="mt-3 max-h-0 translate-y-3 overflow-hidden opacity-0 transition-all duration-300 group-hover:max-h-24 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:max-h-24 group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              <p className="text-sm leading-6 text-white/90">
+                {post.excerpt || "Last updated"}{" "}
+                {post.excerpt ? `- Updated ${formatBlogDate(post.updated_at)}` : formatBlogDate(post.updated_at)}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-(--text-muted)">
+        <div className="mt-4 flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-(--text-muted)">
           {post.category && (
             <span className="font-semibold uppercase tracking-[0.14em] text-(--text-high-emphasis)">
               {post.category}
@@ -55,15 +68,6 @@ export default function BlogCard({
             </>
           )}
         </div>
-
-        <h2 className="mt-3 text-xl font-semibold leading-snug text-(--text-heading) transition-colors group-hover:text-(--text-medium-emphasis)">
-          {post.title}
-        </h2>
-        {post.excerpt && (
-          <p className="mt-3 line-clamp-3 text-sm leading-6 text-(--text-medium-emphasis)">
-            {post.excerpt}
-          </p>
-        )}
 
         {readingMinutes !== null && (
           <p className="mt-4 text-xs text-(--text-muted)">
