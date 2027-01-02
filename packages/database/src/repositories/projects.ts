@@ -78,6 +78,8 @@ type ProjectCarouselRow = {
 
   aspect_ratio: string | null;
 
+  external_url: string | null;
+
   order: number;
 
   project_media: ProjectMediaRow[] | null;
@@ -229,6 +231,7 @@ const PROJECT_DETAIL_SELECT = `
     title,
     description,
     aspect_ratio,
+    external_url,
     order,
     project_media(
       id,
@@ -378,6 +381,9 @@ function mapCarousels(
       title: carousel.title,
       ...(carousel.description && {
         description: carousel.description,
+      }),
+      ...(carousel.external_url && {
+        externalUrl: carousel.external_url,
       }),
       aspectRatio:
         carousel.aspect_ratio?.trim() || "4:5",

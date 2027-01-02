@@ -135,6 +135,14 @@ export default function ProjectGallery({
   const carouselRefs = useRef<
     Record<string, HTMLDivElement | null>
   >({});
+  const [carouselIndexes, setCarouselIndexes] = useState<
+    Record<string, number>
+  >({});
+  const coverCarousels = carousels.filter(
+    (carousel) => carousel.order === 1
+  );
+  const showStandaloneMedia =
+    coverCarousels.length === 0 && media.length > 0;
   const triggerRef = useRef<HTMLElement | null>(null);
   const [hoveredMediaId, setHoveredMediaId] = useState<string | null>(
     null
@@ -331,7 +339,45 @@ export default function ProjectGallery({
     [reduceMotion]
   );
 
-  if (media.length === 0 && carousels.length === 0) {
+  const handleCarouselScroll = useCallback(
+    (carouselId: string) => {
+      const carousel = carouselRefs.current[carouselId];
+
+      if (!carousel) {
+        return;
+      }
+
+      const firstSlide = carousel.firstElementChild as
+        | HTMLElement
+        | null;
+
+      if (!firstSlide) {
+        return;
+      }
+
+      const slideStep =
+        firstSlide.getBoundingClientRect().width + 12;
+      const nextIndex =
+        Math.min(
+          Math.round(carousel.scrollLeft / slideStep),
+          carousel.children.length - 1
+        ) + 1;
+
+      setCarouselIndexes((currentIndexes) => {
+        if (currentIndexes[carouselId] === nextIndex) {
+          return currentIndexes;
+        }
+
+        return {
+          ...currentIndexes,
+          [carouselId]: nextIndex,
+        };
+      });
+    },
+    []
+  );
+
+  if (coverCarousels.length === 0 && media.length === 0) {
     return null;
   }
 
@@ -343,26 +389,49 @@ export default function ProjectGallery({
       aria-label={`${title} gallery`}
       className="mx-auto w-full max-w-6xl"
     >
-      {carousels.map((carousel) => (
-        <section
+      {coverCarousels.map((carousel) => {
+        const currentIndex =
+          carouselIndexes[carousel.id] ?? 1;
+
+        return (
+        <div
           key={carousel.id}
-          aria-label={carousel.title}
-          className="mb-10"
+          aria-label={carousel.title || title}
+          className="mb-8"
         >
           <div className="mb-4 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-semibold">
-                {carousel.title}
-              </h2>
-              {carousel.description && (
-                <p className="mt-1 max-w-2xl text-sm opacity-70">
-                  {carousel.description}
-                </p>
-              )}
-            </div>
+            {carousel.title || carousel.description ? (
+              <div>
+                {carousel.title && (
+                  <h2 className="text-xl font-semibold">
+                    {carousel.title}
+                  </h2>
+                )}
+                {carousel.description && (
+                  <p className="mt-1 max-w-2xl text-sm opacity-70">
+                    {carousel.description}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <span
+                aria-hidden="true"
+                className="text-sm opacity-70"
+              >
+                {currentIndex}/{carousel.media.length}
+              </span>
+            )}
 
             {carousel.media.length > 1 && (
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 items-center gap-2">
+                {(carousel.title || carousel.description) && (
+                  <span
+                    aria-label={`Slide ${currentIndex} of ${carousel.media.length}`}
+                    className="mr-2 text-sm tabular-nums opacity-70"
+                  >
+                    {currentIndex}/{carousel.media.length}
+                  </span>
+                )}
                 <button
                   type="button"
                   aria-label={`Previous ${carousel.title} slide`}
@@ -387,6 +456,7 @@ export default function ProjectGallery({
             ref={(element) => {
               carouselRefs.current[carousel.id] = element;
             }}
+            onScroll={() => handleCarouselScroll(carousel.id)}
             className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {carousel.media.map((item) => (
@@ -428,18 +498,14 @@ export default function ProjectGallery({
                     />
                   )}
                 </div>
-                {(item.caption || item.altText) && (
-                  <p className="px-3 py-2 text-sm opacity-70">
-                    {item.caption ?? item.altText}
-                  </p>
-                )}
               </div>
             ))}
           </div>
-        </section>
-      ))}
+        </div>
+        );
+      })}
 
-      {media.length > 0 && (
+      {showStandaloneMedia && (
       <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-4">
         {media.map((item, index) => {
           const isVideo = item.mediaType === "video";

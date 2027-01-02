@@ -96,6 +96,8 @@ export interface ProjectCarousel {
 
   aspectRatio: string;
 
+  externalUrl?: string;
+
   order: number;
 
   media: ProjectMedia[];
