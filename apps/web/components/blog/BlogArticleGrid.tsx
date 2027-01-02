@@ -75,7 +75,7 @@ export default function BlogArticleGrid({
   }
 
   return (
-    <div>
+    <div className="mx-auto w-full max-w-(--container-width)">
       <div
         className={`mb-8 grid grid-cols-1 gap-4 ${
           categories.length > 0
@@ -99,7 +99,20 @@ export default function BlogArticleGrid({
               setVisibleCount(PAGE_SIZE);
             }}
             placeholder="Search by title, description, category, or content"
-            className="min-h-12 rounded-xl border border-(--color-border) bg-(--color-surface) px-4 text-(--text-high-emphasis) outline-none transition focus-visible:ring-2 focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]"
+            className="
+              min-h-10
+              rounded-lg
+              border
+              border-(--color-border)
+              bg-(--color-surface)
+              px-3.5
+              text-sm
+              text-(--text-high-emphasis)
+              outline-none
+              transition
+              focus-visible:ring-2
+              focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]
+            "
           />
         </div>
 
@@ -111,22 +124,54 @@ export default function BlogArticleGrid({
             >
               Category
             </label>
-            <select
-              id="journal-category"
-              value={activeCategory}
-              onChange={(event) => {
-                setActiveCategory(event.target.value);
-                setVisibleCount(PAGE_SIZE);
-              }}
-              className="min-h-12 rounded-xl border border-(--color-border) bg-(--color-surface) px-4 text-(--text-high-emphasis) outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]"
-            >
-              <option value="All articles">All categories</option>
-              {categories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id="journal-category"
+                value={activeCategory}
+                onChange={(event) => {
+                  setActiveCategory(event.target.value);
+                  setVisibleCount(PAGE_SIZE);
+                }}
+                className="
+                  min-h-10
+                  w-full
+                  appearance-none
+                  rounded-lg
+                  border
+                  border-(--color-border)
+                  bg-(--color-surface)
+                  px-3.5
+                  pr-10
+                  text-sm
+                  text-(--text-high-emphasis)
+                  outline-none
+                  transition
+                  focus-visible:ring-2
+                  focus-visible:ring-[rgba(var(--color-primary-rgb),0.3)]
+                "
+              >
+                <option value="All articles">All categories</option>
+                {categories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-(--text-medium-emphasis)"
+                fill="none"
+              >
+                <path
+                  d="m5 7.5 5 5 5-5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
           </div>
         )}
       </div>
@@ -161,7 +206,7 @@ export default function BlogArticleGrid({
                 <BlogCard
                   key={post.id}
                   post={post}
-                  className={`h-full overflow-hidden rounded-(--radius-2xl) ${spanClass}`}
+                  className={`h-full overflow-hidden rounded-(--radius-lg) ${spanClass}`}
                 />
               );
             })}

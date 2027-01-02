@@ -61,6 +61,7 @@ export default function Header({
         "top-0 z-50 w-full",
         sticky ? "sticky" : "relative",
         "bg-(--color-background)/85",
+        "text-(--text-high-emphasis)",
         "backdrop-blur-xl",
         bordered &&
           "border-b border-(--color-border-subtle)",
@@ -85,7 +86,7 @@ export default function Header({
             className="block shrink-0"
           >
             <div
-              className="h-8 w-40 bg-current transition-colors duration-200"
+              className="h-8 w-32 bg-(--text-high-emphasis) transition-colors duration-200 sm:w-40"
               style={{
                 maskImage: `url(${logo})`,
                 WebkitMaskImage: `url(${logo})`,

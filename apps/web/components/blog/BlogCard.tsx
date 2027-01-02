@@ -16,8 +16,11 @@ export default function BlogCard({
 
   return (
     <article className={`group ${className}`}>
-      <Link href={`/journal/en/${post.slug}`} className="block h-full">
-        <div className="relative aspect-[16/10] overflow-hidden rounded-(--radius-card) bg-(--color-surface-elevated)">
+      <Link
+        href={`/journal/en/${post.slug}`}
+        className="block h-full overflow-hidden rounded-(--radius-lg)"
+      >
+        <div className="relative h-full aspect-[16/10] overflow-hidden bg-(--color-surface-elevated)">
           {post.cover_image ? (
             <Image
               src={post.cover_image}
@@ -62,14 +65,14 @@ export default function BlogCard({
                 </>
               )}
             </div>
-            <h2 className="text-xl font-semibold leading-snug drop-shadow-sm md:text-2xl">
+            <h2 className="line-clamp-2 text-xl font-semibold leading-snug drop-shadow-sm md:text-2xl">
               {post.title}
             </h2>
-            <div className="mt-3 max-h-0 translate-y-3 overflow-hidden opacity-0 transition-all duration-300 group-hover:max-h-24 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:max-h-24 group-focus-within:translate-y-0 group-focus-within:opacity-100">
-              <p className="text-sm leading-6 text-white/90">
-                {post.excerpt || `Updated ${formatBlogDate(post.updated_at)}`}
+            {post.excerpt && (
+              <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/90">
+                {post.excerpt}
               </p>
-            </div>
+            )}
           </div>
         </div>
       </Link>

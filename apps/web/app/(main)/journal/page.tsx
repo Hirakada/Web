@@ -41,7 +41,7 @@ export default async function BlogPage() {
   return (
     <section className="w-full px-(--global-padding-x) py-(--section-padding-y)">
       <div className="w-full">
-        <header className="relative top-auto z-auto flex-col items-center justify-center border-b border-(--color-border) bg-transparent pb-9 pt-0 text-center backdrop-blur-none md:pb-12">
+        <header className="relative top-auto z-auto flex-col items-center justify-center bg-transparent pb-9 pt-0 text-center backdrop-blur-none md:pb-12">
           <h1 className="text-display mt-6">Journal</h1>
           <p className="text-body text-muted mx-auto mt-8 max-w-3xl">
             Notes on design, technology, and the craft of building meaningful
