@@ -131,10 +131,23 @@ export default function BlogArticleGrid({
         </p>
       ) : (
         <>
-          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredPosts.slice(0, visibleCount).map((post) => (
-              <BlogCard key={post.id} post={post} />
-            ))}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
+            {filteredPosts.slice(0, visibleCount).map((post, index) => {
+              const spanClass =
+                index === 0
+                  ? "lg:col-span-7"
+                  : index === 1
+                    ? "lg:col-span-5"
+                    : "lg:col-span-4";
+
+              return (
+                <BlogCard
+                  key={post.id}
+                  post={post}
+                  className={`h-full overflow-hidden rounded-(--radius-2xl) border border-(--color-border-subtle) bg-(--color-surface) p-5 transition-[border-color,background-color] duration-300 hover:border-(--color-border-strong) hover:bg-(--color-surface-elevated) ${spanClass}`}
+                />
+              );
+            })}
           </div>
           {visibleCount < filteredPosts.length && (
             <button

@@ -42,8 +42,8 @@ export default async function BlogPage() {
   const featuredPost = posts[0];
 
   return (
-    <section className="px-(--global-padding-x) py-(--section-padding-y)">
-      <div className="mx-auto w-full max-w-6xl">
+    <section className="w-full px-(--global-padding-x) py-(--section-padding-y)">
+      <div className="w-full">
         <header className="relative top-auto z-auto flex-col items-center justify-center border-b border-(--color-border) bg-transparent pb-9 pt-0 text-center backdrop-blur-none md:pb-12">
           <h1 className="text-display mt-6">Journal</h1>
           <p className="text-body text-muted mx-auto mt-8 max-w-3xl">
