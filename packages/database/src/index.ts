@@ -3,6 +3,7 @@ export type { Contributor } from "./types/contributor";
 export type {
   Project,
   ProjectCard,
+  ProjectCarousel,
   ProjectImage,
   ProjectMedia,
 } from "./types/project";

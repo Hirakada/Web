@@ -9,7 +9,10 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import type { ProjectMedia } from "@hirakada/database";
+import type {
+  ProjectCarousel,
+  ProjectMedia,
+} from "@hirakada/database";
 
 import { CardImage } from "@hirakada/ui";
 import { Icon } from "@iconify/react";
@@ -18,6 +21,8 @@ export interface ProjectGalleryProps {
   title: string;
 
   media: ProjectMedia[];
+
+  carousels: ProjectCarousel[];
 }
 
 interface PageScrollSnapshot {
@@ -123,9 +128,13 @@ function acquirePageScrollLock(): () => void {
 export default function ProjectGallery({
   title,
   media,
+  carousels,
 }: ProjectGalleryProps) {
   const reduceMotion = useReducedMotion();
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+  const carouselRefs = useRef<
+    Record<string, HTMLDivElement | null>
+  >({});
   const triggerRef = useRef<HTMLElement | null>(null);
   const [hoveredMediaId, setHoveredMediaId] = useState<string | null>(
     null
@@ -306,7 +315,23 @@ export default function ProjectGallery({
     stopHoverPreview,
   ]);
 
-  if (media.length === 0) {
+  const scrollCarousel = useCallback(
+    (carouselId: string, direction: -1 | 1) => {
+      const carousel = carouselRefs.current[carouselId];
+
+      if (!carousel) {
+        return;
+      }
+
+      carousel.scrollBy({
+        left: carousel.clientWidth * direction,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    },
+    [reduceMotion]
+  );
+
+  if (media.length === 0 && carousels.length === 0) {
     return null;
   }
 
@@ -318,6 +343,103 @@ export default function ProjectGallery({
       aria-label={`${title} gallery`}
       className="mx-auto w-full max-w-6xl"
     >
+      {carousels.map((carousel) => (
+        <section
+          key={carousel.id}
+          aria-label={carousel.title}
+          className="mb-10"
+        >
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-semibold">
+                {carousel.title}
+              </h2>
+              {carousel.description && (
+                <p className="mt-1 max-w-2xl text-sm opacity-70">
+                  {carousel.description}
+                </p>
+              )}
+            </div>
+
+            {carousel.media.length > 1 && (
+              <div className="flex shrink-0 gap-2">
+                <button
+                  type="button"
+                  aria-label={`Previous ${carousel.title} slide`}
+                  onClick={() => scrollCarousel(carousel.id, -1)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(var(--color-secondary-rgb),0.12)] bg-(--color-surface)"
+                >
+                  <Icon icon="mdi:chevron-left" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Next ${carousel.title} slide`}
+                  onClick={() => scrollCarousel(carousel.id, 1)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(var(--color-secondary-rgb),0.12)] bg-(--color-surface)"
+                >
+                  <Icon icon="mdi:chevron-right" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div
+            ref={(element) => {
+              carouselRefs.current[carousel.id] = element;
+            }}
+            className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {carousel.media.map((item) => (
+              <div
+                key={item.id}
+                className="w-[82%] shrink-0 snap-start overflow-hidden rounded-xl border border-[rgba(var(--color-secondary-rgb),0.08)] bg-(--color-surface) sm:w-[48%] lg:w-[32%]"
+              >
+                <div
+                  style={{
+                    aspectRatio: carousel.aspectRatio.replace(
+                      ":",
+                      " / "
+                    ),
+                  }}
+                  className="relative overflow-hidden"
+                >
+                  {item.mediaType === "video" ? (
+                    <video
+                      src={item.mediaUrl}
+                      controls
+                      preload="metadata"
+                      aria-label={item.altText ?? carousel.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <CardImage
+                      src={item.mediaUrl}
+                      alt={
+                        item.altText ??
+                        `${carousel.title} project media`
+                      }
+                      width={1200}
+                      height={1200}
+                      loading="lazy"
+                      decoding="async"
+                      sizes="(max-width: 640px) 82vw, (max-width: 1024px) 48vw, 32vw"
+                      unoptimized
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                </div>
+                {(item.caption || item.altText) && (
+                  <p className="px-3 py-2 text-sm opacity-70">
+                    {item.caption ?? item.altText}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {media.length > 0 && (
       <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-4">
         {media.map((item, index) => {
           const isVideo = item.mediaType === "video";
@@ -401,6 +523,7 @@ export default function ProjectGallery({
           );
         })}
       </div>
+      )}
 
       {selectedMedia &&
         createPortal(

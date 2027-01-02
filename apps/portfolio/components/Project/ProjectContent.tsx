@@ -163,6 +163,7 @@ export default function ProjectContent({
       <ProjectGallery
         title={project.title}
         media={project.media}
+        carousels={project.carousels}
       />
 
       {project.contributors.length > 0 && (

@@ -69,6 +69,8 @@ export interface Project {
   images: ProjectImage[];
 
   media: ProjectMedia[];
+
+  carousels: ProjectCarousel[];
 }
 
 export interface ProjectMedia {
@@ -83,6 +85,20 @@ export interface ProjectMedia {
   caption?: string;
 
   order: number;
+}
+
+export interface ProjectCarousel {
+  id: string;
+
+  title: string;
+
+  description?: string;
+
+  aspectRatio: string;
+
+  order: number;
+
+  media: ProjectMedia[];
 }
 
 export interface ProjectImage {

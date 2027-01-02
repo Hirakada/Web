@@ -5,6 +5,7 @@ import type { Contributor } from "../types/contributor";
 import type {
   Project,
   ProjectCard,
+  ProjectCarousel,
   ProjectMedia,
 } from "../types/project";
 import type {
@@ -64,6 +65,22 @@ type ProjectMediaRow = {
   order: number;
 
   isBanner: boolean | null;
+
+  carousel_id: string | null;
+};
+
+type ProjectCarouselRow = {
+  id: string;
+
+  title: string;
+
+  description: string | null;
+
+  aspect_ratio: string | null;
+
+  order: number;
+
+  project_media: ProjectMediaRow[] | null;
 };
 
 type ProjectAttributeRow = {
@@ -142,6 +159,8 @@ type ProjectRow = ProjectBaseRow & {
   project_url: string | null;
 
   github_url: string | null;
+
+  project_carousels: ProjectCarouselRow[] | null;
 };
 
 const PROJECT_CARD_SELECT = `
@@ -203,6 +222,24 @@ const PROJECT_DETAIL_SELECT = `
     caption,
     order,
     isBanner
+  ),
+
+  project_carousels(
+    id,
+    title,
+    description,
+    aspect_ratio,
+    order,
+    project_media(
+      id,
+      media_type,
+      media_url,
+      alt_text,
+      caption,
+      order,
+      isBanner,
+      carousel_id
+    )
   ),
 
   project_attributes(
@@ -279,6 +316,38 @@ function mapMedia(
           media.media_type === "video") &&
         typeof media.media_url === "string" &&
         media.media_url.trim().length > 0 &&
+        media.isBanner !== true &&
+        media.carousel_id == null
+    )
+    .map((media) => ({
+      id: media.id,
+      mediaType: media.media_type,
+      mediaUrl: resolveProjectMediaUrl(
+        supabase,
+        media.media_url
+      ),
+      ...(media.alt_text && {
+        altText: media.alt_text,
+      }),
+      ...(media.caption && {
+        caption: media.caption,
+      }),
+      order: media.order,
+    }));
+}
+
+function mapCarouselMedia(
+  supabase: SupabaseClient,
+  rows: ProjectMediaRow[] | null | undefined
+): ProjectMedia[] {
+  return [...(rows ?? [])]
+    .sort((a, b) => a.order - b.order)
+    .filter(
+      (media) =>
+        (media.media_type === "image" ||
+          media.media_type === "video") &&
+        typeof media.media_url === "string" &&
+        media.media_url.trim().length > 0 &&
         media.isBanner !== true
     )
     .map((media) => ({
@@ -296,6 +365,29 @@ function mapMedia(
       }),
       order: media.order,
     }));
+}
+
+function mapCarousels(
+  supabase: SupabaseClient,
+  rows: ProjectCarouselRow[] | null | undefined
+): ProjectCarousel[] {
+  return [...(rows ?? [])]
+    .sort((a, b) => a.order - b.order)
+    .map((carousel) => ({
+      id: carousel.id,
+      title: carousel.title,
+      ...(carousel.description && {
+        description: carousel.description,
+      }),
+      aspectRatio:
+        carousel.aspect_ratio?.trim() || "4:5",
+      order: carousel.order,
+      media: mapCarouselMedia(
+        supabase,
+        carousel.project_media
+      ).sort((a, b) => a.order - b.order),
+    }))
+    .filter((carousel) => carousel.media.length > 0);
 }
 
 function mapCategories(
@@ -562,6 +654,11 @@ function mapProjectDetail(
     media: mapMedia(
       supabase,
       project.project_media
+    ),
+
+    carousels: mapCarousels(
+      supabase,
+      project.project_carousels
     ),
 
     categories: mapCategories(project.categories),
