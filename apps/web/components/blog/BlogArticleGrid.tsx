@@ -198,15 +198,21 @@ export default function BlogArticleGrid({
         </div>
       ) : (
         <>
-          <div className="grid grid-flow-dense gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-flow-dense items-start gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {filteredPosts.slice(0, visibleCount).map((post, index) => {
-              const spanClass = index === 0 ? "sm:col-span-2" : "";
+              const spanClass =
+                index === 0
+                  ? "sm:col-span-2 lg:col-span-3"
+                  : "";
 
               return (
                 <BlogCard
                   key={post.id}
                   post={post}
-                  className={`h-full overflow-hidden rounded-(--radius-lg) ${spanClass}`}
+                  className={spanClass}
+                  ratioClassName={
+                    index === 0 ? "aspect-[3/2]" : "aspect-[3/2]"
+                  }
                 />
               );
             })}

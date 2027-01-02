@@ -27,13 +27,18 @@ export default function LatestArticles({ posts }: { posts: BlogPost[] }) {
             View all articles
           </Link>
         </div>
-        <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid items-start gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {posts.map((post, index) => (
             <BlogCard
               key={post.id}
               post={post}
+              ratioClassName={
+                index === 0 ? "aspect-[3/2]" : "aspect-[3/2]"
+              }
               className={
-                index === 0 ? "sm:col-span-2 lg:row-span-2" : ""
+                index === 0
+                  ? "sm:col-span-2 lg:col-span-3"
+                  : ""
               }
             />
           ))}

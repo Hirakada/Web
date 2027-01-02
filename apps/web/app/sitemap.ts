@@ -108,7 +108,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "app",
   );
 
-  const routes = findRoutes(appDirectory);
+  const routes = [
+    ...findRoutes(appDirectory),
+    "/privacy-policy",
+    "/terms-of-service",
+  ];
 
   const uniqueRoutes = [...new Set(routes)];
 
