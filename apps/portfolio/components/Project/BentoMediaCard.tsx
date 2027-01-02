@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 export interface BentoSlide {
   id: string;
@@ -49,6 +50,9 @@ export default function BentoMediaCard({
       return;
     }
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setPreviewOpen(false);
@@ -64,7 +68,10 @@ export default function BentoMediaCard({
     };
 
     document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, [item.kind, previewOpen, showNext, showPrevious]);
 
   const activeSlide = item.slides[0]!;
@@ -126,7 +133,7 @@ export default function BentoMediaCard({
         )}
       </article>
 
-      {previewOpen && (
+      {previewOpen && createPortal(
         <div
           role="dialog"
           aria-modal="true"
@@ -198,7 +205,8 @@ export default function BentoMediaCard({
               </>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

@@ -323,6 +323,7 @@ function mapMedia(
           media.media_type === "gif") &&
         typeof media.media_url === "string" &&
         media.media_url.trim().length > 0 &&
+        media.isBanner !== true &&
         media.carousel_id == null
     )
     .map((media) => ({
