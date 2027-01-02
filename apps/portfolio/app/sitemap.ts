@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import fs from "node:fs";
 import path from "node:path";
 
-const BASE_URL = "https://portfolio.hirakada.com";
+const BASE_URL = "https://work.hirakada.com";
 
 const IGNORED_DIRECTORIES = new Set([
   "api",

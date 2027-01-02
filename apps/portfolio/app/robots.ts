@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const BASE_URL =
-  "https://portfolio.hirakada.com";
+  "https://work.hirakada.com";
 
 export default function robots(): MetadataRoute.Robots {
   return {
